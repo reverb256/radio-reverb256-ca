@@ -42,4 +42,10 @@ jobs:
       - name: Merge PR
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh pr merge ${{ github.event.pull_request.number }} --squash --delete-branch
+        run: |
+          PR_NUM=${{ github.event.pull_request.number }}
+          gh api -X PUT "repos/${{ github.repository }}/pulls/${PR_NUM}/merge" \
+            -f merge_method=squash \
+            -f commit_title="Squash merge of PR #${PR_NUM} from ${{ github.event.pull_request.head.ref }}" \
+            -f commit_message="Auto-merged by merge-when-green workflow" \
+            --silent && echo "PR #${PR_NUM} merged successfully"
