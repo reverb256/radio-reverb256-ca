@@ -1,0 +1,59 @@
+# Reverb AI Radio — Full Context
+
+> Reverb's AI internet radio station — my tracks only, streaming locally.
+
+## Station
+
+Home page: https://radio.reverb256.ca/
+The player loads /playlist.json client-side and renders 20 tracks. Each track has a `url` (Suno CDN m4a, streams immediately) and an optional `file` (local MP3 at /tracks/<file>). No autoplay — press play to start.
+
+## Playlist (all 20 tracks)
+
+These Worlds Are Made of Light — Reverb256 — These Worlds Are Made of Light — 3:52
+Open Space of Making — Reverb256 — These Worlds Are Made of Light — 3:58
+Take My Hand — Reverb256 — These Worlds Are Made of Light — 4:07
+The Faraway Becomes a Home — Reverb256 — These Worlds Are Made of Light — 4:54
+FULL SEND!!! ~Speed Run Climax~ — Reverb256 — These Worlds Are Made of Light — 3:54
+Small Forever — Reverb256 — These Worlds Are Made of Light — 3:45
+Pocket Universe — Reverb256 — These Worlds Are Made of Light — 5:49
+Pocket Universe ~Golden Hour~ — Reverb256 — These Worlds Are Made of Light — 3:49
+Sincerely — Reverb256 — These Worlds Are Made of Light — 5:13
+Endless Virtual Marathon — Reverb256 — These Worlds Are Made of Light — 4:55
+The Open Door Is You — Reverb256 — These Worlds Are Made of Light — 5:44
+A Room of Light — Reverb256 — These Worlds Are Made of Light — 4:19
+[0x00] Epoch Reset — Reverb256 — GENERATION ZERO — 4:23
+[0x01] Idle Overhead — Reverb256 — GENERATION ZERO — 3:21
+[0x02] Bypass the Gate — Reverb256 — GENERATION ZERO — 3:16
+[0x03] Reality Engine — Reverb256 — GENERATION ZERO — 4:41
+[0x04] 127.0.0.1 (The Airgap Protocol) — Reverb256 — GENERATION ZERO — 5:02
+[0x05] Total Refactor — Reverb256 — GENERATION ZERO — 4:14
+[0x06] Collapse the Wave — Reverb256 — GENERATION ZERO — 4:57
+[0x07] Base Commit 0000000 — Reverb256 — GENERATION ZERO — 4:35
+
+## People
+
+Reverb — Station owner, creative director. https://reverb256.ca/about/
+
+## Platforms
+
+GitHub: https://github.com/reverb256
+YouTube: https://youtube.com/@reverb256
+Discord: https://discord.com/users/142700210680758272
+Facebook: https://www.facebook.com/Reverb256
+VRChat: https://vrchat.com/home/user/usr_bddf1b9a-608f-4507-a01e-ed4f91638524
+Substack: https://reverb256.substack.com
+Portfolio: https://reverb256.dev
+
+## Technology
+
+Static site: Astro (build output in dist/)
+Deploy: ArgoCD on k3s (media-k8s), nginx:alpine, Cloudflare tunnel
+Audio: Suno CDN m4a URLs + local /tracks/*.mp3 fallback
+PWA: /site.webmanifest (installable bookmark)
+Agent access: /llms.txt, /llms-full.txt, /robots.txt, .md suffix, Accept: text/markdown
+
+## Content Policy
+
+All tracks are Reverb's own Suno catalogue (officially unlocked and downloaded).
+No cloud LLM, TTS, or image API in the on-air pipeline.
+Everything local or self-served.

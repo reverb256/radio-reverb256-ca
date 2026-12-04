@@ -1,0 +1,336 @@
+---
+interface Props {
+  /** Current pathname, for aria-current on the active item. */
+  path: string;
+}
+
+const { path } = Astro.props;
+
+// Every destination stays in the dock at every width. Phones keep ONE row by
+// scrolling the pill strip sideways with edge fades — never wrap, never hide
+// links behind a hamburger, drawer, flyout or "More" disclosure. Scrolled, the
+// dock folds into a small notch; hover or keyboard focus re-expands it.
+const nav = [
+  { href: "/writing/", label: "Writing" },
+  { href: "/series/", label: "Series" },
+  { href: "/music/", label: "Music" },
+  { href: "/map/", label: "Map" },
+  { href: "/search/", label: "Search" },
+  { href: "/now/", label: "Now" },
+  { href: "/about/", label: "About" },
+  { href: "https://reverb256.dev", label: "Work ↗" },
+];
+
+const isCurrent = (href: string) =>
+  href.startsWith("http")
+    ? false
+    : href === "/"
+      ? path === "/"
+      : path.startsWith(href);
+
+// The collapsed notch names the section the reader is in, so the pill still
+// says where they are once the link row is folded away.
+const currentLabel = nav.find((item) => isCurrent(item.href))?.label ?? "Home";
+---
+
+<header id="site-header" class="site-header" data-site-header>
+  <div class="site-dock backdrop-blur-[14px] backdrop-saturate-[140%]" data-site-dock>
+    {/* Visible wordmark is the accessible name (WCAG 2.5.3). Brand is R256:// only. */}
+    <a href="/" class="site-dock__wordmark">
+      <span class="site-dock__brand">R256</span><span class="site-dock__sep">://</span>
+    </a>
+
+    <span class="site-dock__now" aria-hidden="true">{currentLabel}</span>
+
+    <div class="site-dock__scroller" data-dock-scroller-wrap>
+      <nav aria-label="Main" class="site-dock__nav" data-dock-nav>
+        {
+          nav.map((item) => (
+            <a
+              href={item.href}
+              aria-current={isCurrent(item.href) ? "page" : undefined}
+              class="site-dock__link"
+            >
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+  </div>
+</header>
+
+{/* Sentinel for the IntersectionObserver fallback when scroll-state is missing. */}
+<div class="site-header__sentinel" data-header-sentinel aria-hidden="true"></div>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding: 0.85rem clamp(0.75rem, 2vw, 1.25rem) 0;
+    container-type: scroll-state;
+    transition: padding 0.35s ease;
+  }
+
+  .site-header__sentinel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  .site-dock {
+    max-width: 72rem;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.65rem 0.85rem;
+    padding: 0.55rem 0.85rem;
+    border: 1px solid color-mix(in oklab, var(--border) 65%, transparent);
+    border-radius: 1rem;
+    background: color-mix(in oklab, var(--background) 78%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--glow-coral) 22%, transparent),
+      0 12px 40px -20px color-mix(in oklab, #000 70%, transparent);
+    transition:
+      max-width 0.35s ease,
+      border-radius 0.35s ease,
+      padding 0.35s ease,
+      box-shadow 0.35s ease;
+  }
+
+  .site-header.is-stuck {
+    padding-top: 0.35rem;
+  }
+
+  .site-header.is-stuck .site-dock {
+    width: fit-content;
+    max-width: calc(100% - 0.5rem);
+    border-radius: 999px;
+    padding: 0.25rem 0.9rem;
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--glow-coral) 38%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--primary) 30%, transparent),
+      0 16px 36px -16px color-mix(in oklab, var(--glow-coral) 45%, transparent);
+  }
+
+  .site-dock__now {
+    display: none;
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    padding-block: 0.35rem;
+  }
+
+  .site-header.is-stuck .site-dock__now {
+    display: inline;
+  }
+
+  .site-header.is-stuck .site-dock__scroller {
+    flex: 0 0 auto;
+    max-width: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .site-header.is-stuck .site-dock:hover .site-dock__scroller,
+  .site-header.is-stuck .site-dock:focus-within .site-dock__scroller {
+    flex: 1 1 auto;
+    max-width: 100%;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .site-header.is-stuck .site-dock:hover .site-dock__now,
+  .site-header.is-stuck .site-dock:focus-within .site-dock__now {
+    display: none;
+  }
+
+  .site-dock__wordmark {
+    position: relative;
+    z-index: 3;
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    line-height: 1;
+    padding-block: 0.35rem;
+    margin-inline-end: 0.15rem;
+  }
+
+  .site-dock__brand {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .site-dock__sep {
+    color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+  }
+
+  .site-dock__scroller {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    transition: max-width 0.35s ease, opacity 0.2s ease;
+  }
+
+  .site-dock__scroller::before,
+  .site-dock__scroller::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1.5rem;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .site-dock__scroller::before {
+    left: 0;
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--background) 88%, transparent),
+      transparent
+    );
+  }
+
+  .site-dock__scroller::after {
+    right: 0;
+    background: linear-gradient(
+      270deg,
+      color-mix(in oklab, var(--background) 88%, transparent),
+      transparent
+    );
+  }
+
+  .site-dock__scroller.can-left::before,
+  .site-dock__scroller.can-right::after {
+    opacity: 1;
+  }
+
+  .site-dock__nav {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.1rem;
+    margin-left: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    font-family: var(--font-mono);
+    font-size: clamp(0.65rem, 0.55rem + 0.35vw, 0.8rem);
+  }
+
+  .site-dock__nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site-dock__link {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.35rem 0.65rem;
+    border-radius: 999px;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+
+  .site-dock__link:hover {
+    color: var(--foreground);
+  }
+
+  .site-dock__link[aria-current="page"] {
+    color: var(--foreground);
+    background: color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+
+  .site-dock__link:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .site-header.is-stuck .site-dock__link {
+    min-height: 44px;
+    padding-inline: 0.55rem;
+  }
+
+  @media (max-width: 520px) {
+    .site-header.is-stuck .site-dock {
+      max-width: calc(100% - 0.5rem);
+    }
+
+    .site-dock__nav {
+      justify-content: flex-start;
+      font-size: 0.68rem;
+    }
+
+    .site-dock__link {
+      padding-inline: 0.5rem;
+    }
+
+    .site-dock__wordmark {
+      font-size: 0.8rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header,
+    .site-dock,
+    .site-dock__link,
+    .site-dock__scroller,
+    .site-dock__scroller::before,
+    .site-dock__scroller::after {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  function bindDock() {
+    const header = document.querySelector("[data-site-header]");
+    const wrap = document.querySelector("[data-dock-scroller-wrap]");
+    const nav = document.querySelector("[data-dock-nav]");
+    const sentinel = document.querySelector("[data-header-sentinel]");
+    if (!(header instanceof HTMLElement) || !(wrap instanceof HTMLElement) || !(nav instanceof HTMLElement)) {
+      return;
+    }
+
+    const updateFades = () => {
+      const max = nav.scrollWidth - nav.clientWidth;
+      wrap.classList.toggle("can-left", nav.scrollLeft > 2);
+      wrap.classList.toggle("can-right", max - nav.scrollLeft > 2);
+    };
+    updateFades();
+    nav.addEventListener("scroll", updateFades, { passive: true });
+    window.addEventListener("resize", updateFades, { passive: true });
+
+    if (sentinel instanceof HTMLElement && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        ([entry]) => header.classList.toggle("is-stuck", Boolean(entry) && !entry.isIntersecting),
+        { threshold: [1] }
+      );
+      io.observe(sentinel);
+    }
+  }
+
+  document.addEventListener("astro:page-load", bindDock);
+  bindDock();
+</script>

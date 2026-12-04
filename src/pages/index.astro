@@ -1,0 +1,45 @@
+---
+import Base from "../layouts/Base.astro";
+import RadioPlayer from "../components/RadioPlayer.astro";
+import { tracks } from "../data/tracks";
+import { SITE } from "../lib/site";
+
+const trackList = tracks.map((t) => {
+  const parts = (t.duration || "0:00").split(":");
+  const seconds = parseInt(parts[0]) * 60 + parseInt(parts[1] || "0");
+  return {
+    "@type": "MusicRecording",
+    name: t.title,
+    byArtist: {
+      "@type": "MusicGroup",
+      name: t.artist,
+    },
+    inAlbum: {
+      "@type": "MusicAlbum",
+      name: t.album,
+    },
+    duration: "PT" + seconds + "S",
+    url: t.url,
+  };
+});
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "MusicPlaylist",
+    name: "Reverb AI Radio",
+    description: "My tracks only — Reverb's Suno catalogue, streaming locally.",
+    url: SITE.url,
+    numberOfTracks: tracks.length,
+    tracks: trackList,
+  },
+];
+---
+
+<Base
+  title="Radio"
+  description="Reverb's AI internet radio station — my tracks only, streaming locally from Suno."
+  jsonLd={jsonLd}
+>
+  <RadioPlayer first={tracks[0] ?? null} />
+</Base>

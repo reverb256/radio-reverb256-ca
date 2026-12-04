@@ -1,0 +1,26 @@
+# Reverb AI Radio robots.txt
+
+User-agent: *
+Allow: /
+
+# AI crawlers — read-only, no training
+User-agent: Google-Extended
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: AnthropicAI
+Allow: /
+
+# Content signals
+Content-Signal: search=yes, ai-input=yes, ai-train=no, use=reference
+
+# Disallow non-content paths
+Disallow: /_astro/
+Disallow: /assets/
+
+Sitemap: https://radio.reverb256.ca/sitemap.xml

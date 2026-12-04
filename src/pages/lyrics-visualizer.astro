@@ -1,0 +1,352 @@
+---
+import Base from "../layouts/Base.astro";
+
+const trackIndexRaw = Astro.url.searchParams.get("track") ?? "";
+const trackIndex = trackIndexRaw ? Number(trackIndexRaw) : -1;
+const trackMissing = trackIndexRaw === "" || Number.isNaN(trackIndex) || trackIndex === -1;
+
+---
+<Base title="Lyrics Visualizer" description="Fluid lyrics visualization synced to audio playback." bare>
+  <div id="lyrics-visualizer">
+    {trackMissing ? (
+      <div class="viz-empty">
+        <h1>Lyrics Visualizer</h1>
+        <p>Add <code>?track=<i>N</i></code> to visualize a track's lyrics.</p>
+        <p>Example: <code>/lyrics-visualizer?track=0</code></p>
+      </div>
+    ) : (
+      <>
+        <div class="viz-header">
+          <h1 id="track-title"></h1>
+          <p id="track-artist"></p>
+        </div>
+
+        <canvas id="viz-canvas"></canvas>
+
+        <div class="viz-controls">
+          <audio id="viz-audio" controls></audio>
+          <div class="viz-time">
+            <span id="viz-time-current">0:00</span>
+            <span id="viz-time-duration">0:00</span>
+          </div>
+        </div>
+      </>
+    )}
+  </div>
+</Base>
+
+<script is:inline>
+  (function () {
+    const APP = document.getElementById("lyrics-visualizer");
+    if (!APP) return;
+
+    const TRACK_INDEX = ${trackIndex};
+    if (Number.isNaN(TRACK_INDEX) || TRACK_INDEX < 0) return;
+
+    // Load Pretext from CDN
+    const pretextScript = document.createElement("script");
+    pretextScript.src = "https://esm.sh/@chenglou/pretext";
+    document.head.appendChild(pretextScript);
+
+    pretextScript.onload = () => {
+      const pretext = window.prebundle || window.pretext;
+      if (!pretext) {
+        APP.innerHTML = "<p>Pretext failed to load.</p>";
+        return;
+      }
+      runVisualizer(pretext);
+    };
+
+    function runVisualizer(pretext) {
+      const { prepare, layout } = pretext;
+
+      let tracks = [];
+      let lyrics = [];
+      let currentLineIdx = -1;
+      let audio = null;
+      let canvas = null;
+      let ctx = null;
+      let animationId = null;
+      let prepared = null;
+
+      const els = {
+        title: document.getElementById("track-title"),
+        artist: document.getElementById("track-artist"),
+        audio: document.getElementById("viz-audio"),
+        timeCurrent: document.getElementById("viz-time-current"),
+        timeDuration: document.getElementById("viz-time-duration"),
+      };
+
+      canvas = document.getElementById("viz-canvas");
+      ctx = canvas.getContext("2d");
+
+      function resize() {
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight || window.innerHeight * 0.7;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function fmtTime(s) {
+        const m = Math.floor(s / 60);
+        const sec = Math.floor(s % 60);
+        return `${m}:${sec.toString().padStart(2, "0")}`;
+      }
+
+      fetch("/playlist.json")
+        .then((r) => r.json())
+        .then((data) => {
+          tracks = data.tracks || data;
+          if (TRACK_INDEX < 0 || TRACK_INDEX >= tracks.length) {
+            APP.innerHTML = "<p>Track index out of range.</p>";
+            return;
+          }
+          const track = tracks[TRACK_INDEX];
+          els.title.textContent = track.title;
+          els.artist.textContent = track.artist;
+
+          lyrics = (track.lyrics || []).filter((l) => l.l && l.l.trim());
+          if (lyrics.length === 0) {
+            ctx.fillStyle = "#347caf";
+            ctx.font = "20px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText("No timed lyrics for this track yet.", canvas.width / 2, canvas.height / 2);
+            return;
+          }
+
+          const allText = lyrics.map((l) => l.l).join("\n");
+          prepared = prepare(allText, "32px Inter, system-ui, sans-serif");
+
+          const audioUrl = track.url;
+          els.audio.src = audioUrl;
+          els.audio.load();
+
+          els.audio.addEventListener("loadedmetadata", () => {
+            els.timeDuration.textContent = fmtTime(els.audio.duration);
+          });
+
+          els.audio.addEventListener("timeupdate", () => {
+            const t = els.audio.currentTime;
+            els.timeCurrent.textContent = fmtTime(t);
+
+            let newIdx = -1;
+            for (let i = lyrics.length - 1; i >= 0; i--) {
+              if (t >= lyrics[i].t) {
+                newIdx = i;
+                break;
+              }
+            }
+
+            if (newIdx !== currentLineIdx) {
+              currentLineIdx = newIdx;
+            }
+          });
+
+          els.audio.addEventListener("ended", () => {
+            currentLineIdx = -1;
+          });
+
+          els.audio.play().catch(() => {});
+        })
+        .catch((err) => {
+          console.error(err);
+          APP.innerHTML = "<p>Failed to load playlist.</p>";
+        });
+
+      let timeOffset = 0;
+      function draw() {
+        if (!prepared || !ctx || !canvas) return;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        timeOffset += 0.015;
+
+        ctx.fillStyle = "#070c18";
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(52, 124, 182, 0.08)";
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 60) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = 0; y < h; y += 60) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        if (lyrics.length === 0) return;
+
+        const layoutResult = layout(prepared, w * 0.7, 40);
+        const lines = layoutResult.lines || [];
+        const lineHeight = 40;
+        const startY = h / 2 - (lines.length * lineHeight) / 2 + lineHeight / 2;
+
+        lines.forEach((line, li) => {
+          const isCurrent = li === currentLineIdx;
+          const t = lyrics[li]?.t ?? 0;
+
+          const wave = Math.sin(timeOffset + li * 0.7) * 3;
+          const float = Math.cos(timeOffset * 0.5 + li) * 2;
+
+          const x = w * 0.15 + line.x;
+          const y = startY + li * lineHeight + wave + float;
+
+          ctx.textBaseline = "middle";
+          ctx.textAlign = "left";
+
+          if (isCurrent) {
+            ctx.fillStyle = "#f8697b";
+            ctx.font = "40px Inter, system-ui, sans-serif";
+            ctx.shadowColor = "rgba(248, 105, 123, 0.6)";
+            ctx.shadowBlur = 15;
+            ctx.fillText(line.text, x, y);
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = "#f8697b";
+            ctx.fillRect(x, y + 8, line.width, 3);
+          } else {
+            const past = t < (els.audio?.currentTime ?? 0);
+            ctx.fillStyle = past ? "rgba(148, 163, 184, 0.4)" : "rgba(52, 124, 182, 0.5)";
+            ctx.font = "24px Inter, system-ui, sans-serif";
+            ctx.fillText(line.text, x, y);
+          }
+
+          if (isCurrent && line.words) {
+            ctx.fillStyle = "#3db4d0";
+            line.words.forEach((word, wi) => {
+              const pulse = Math.sin(timeOffset * 3 + wi) * 0.5 + 0.5;
+              ctx.globalAlpha = pulse * 0.4 + 0.1;
+              ctx.fillRect(
+                x + word.x,
+                y - lineHeight / 2 + 2,
+                word.width,
+                2
+              );
+            });
+            ctx.globalAlpha = 1.0;
+          }
+        });
+
+        ctx.font = "14px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        lyrics.forEach((l, i) => {
+          const wx = (w * 0.1) + (i * 137) % (w * 0.8);
+          const wy = h * 0.3 + Math.sin(timeOffset + i * 1.3) * 40;
+          const alpha = i === currentLineIdx ? 0 : 0.15;
+          ctx.fillStyle = `rgba(248, 105, 123, ${alpha})`;
+          ctx.fillText(l.l, wx, wy);
+        });
+
+        animationId = requestAnimationFrame(draw);
+      }
+
+      draw();
+    }
+  })();
+</script>
+
+<style>
+  #lyrics-visualizer {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem clamp(1rem, 2.5vw, 2rem);
+  }
+
+  .viz-empty {
+    text-align: center;
+    padding: 4rem 1rem;
+  }
+
+  .viz-empty h1 {
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .viz-empty p {
+    color: var(--muted-foreground, #94a3b8);
+    margin-bottom: 1rem;
+  }
+
+  .viz-header {
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  .viz-header h1 {
+    font-size: 2rem;
+    margin: 0 0 0.5rem 0;
+    letter-spacing: -0.02em;
+    background: linear-gradient(to right, #f8697b, #3db4d0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .viz-header p {
+    color: var(--muted-foreground, #94a3b8);
+    font-size: 1rem;
+  }
+
+  #viz-canvas {
+    width: 100%;
+    height: 45vh;
+    min-height: 400px;
+    border-radius: 12px;
+    border: 1px solid var(--border, #334155);
+    background: radial-gradient(
+      ellipse at center,
+      rgba(52, 124, 182, 0.05) 0%,
+      transparent 70%
+    );
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+
+  .viz-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  #viz-audio {
+    width: 100%;
+    max-width: 600px;
+  }
+
+  .viz-time {
+    display: flex;
+    gap: 1rem;
+    font-family: var(--font-mono, monospace);
+    font-size: 0.875rem;
+    color: var(--muted-foreground, #64748b);
+  }
+
+  #viz-time-current {
+    color: #f8697b;
+  }
+
+  code {
+    background: var(--muted, #1e293b);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    color: #f8697b;
+  }
+
+  @media (max-width: 640px) {
+    #viz-canvas {
+      height: 35vh;
+      min-height: 300px;
+    }
+    .viz-header h1 {
+      font-size: 1.5rem;
+    }
+  }
+</style>

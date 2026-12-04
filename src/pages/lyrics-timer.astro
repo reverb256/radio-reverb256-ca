@@ -1,0 +1,504 @@
+---
+import Base from "../layouts/Base.astro";
+
+const trackIndexRaw = Astro.url.searchParams.get("track") ?? "";
+const trackIndex = trackIndexRaw ? Number(trackIndexRaw) : -1;
+
+---
+<Base title="Lyrics Timer" description="Time lyrics line by line — hold SPACE at start, release at end." bare>
+  <div id="lyrics-timer-app">
+    <div id="lyrics-timer-shell">Loading…</div>
+  </div>
+</Base>
+
+<script is:inline>
+  (function () {
+    const APP = document.getElementById("lyrics-timer-app");
+    if (!APP) return;
+
+    const TRACK_INDEX = ${trackIndex};
+    if (Number.isNaN(TRACK_INDEX) || TRACK_INDEX < 0) {
+      APP.innerHTML = `
+        <div style="max-width:720px;margin:4rem auto;padding:2rem;text-align:center;font-family:monospace;">
+          <h1>Lyrics Timer</h1>
+          <p>Add <code>?track=<i>N</i></code> to the URL to time a track's lyrics.</p>
+          <p>Example: <code>/lyrics-timer?track=0</code></p>
+        </div>
+      `;
+      return;
+    }
+
+    let tracks = [];
+    let lyrics = [];
+    let currentLineIdx = 0;
+    let timed = [];
+    let spaceDownAt = null;
+
+    const els = {
+      title: null,
+      artist: null,
+      currentLine: null,
+      lineTimestamp: null,
+      linesList: null,
+      progressBar: null,
+      progressText: null,
+      exportArea: null,
+      exportJson: null,
+      btnReset: null,
+      btnExport: null,
+      btnCopy: null,
+    };
+
+    function buildUI() {
+      APP.innerHTML = `
+        <div class="timer-header">
+          <h1>Timing lyrics</h1>
+          <div class="timer-meta">
+            <span id="track-title"></span>
+            <span id="track-artist"></span>
+          </div>
+          <div class="timer-controls">
+            <button id="btn-reset" class="btn-secondary">Reset all</button>
+            <button id="btn-export" class="btn-primary">Export JSON</button>
+          </div>
+        </div>
+        <div class="timer-progress">
+          <div id="progress-bar" class="progress-fill"></div>
+          <span id="progress-text" class="progress-text">0 / 0 lines timed</span>
+        </div>
+        <div class="timer-stage">
+          <div id="current-line" class="line-display">—</div>
+          <div id="line-timestamp" class="line-timestamp">0.00s</div>
+          <div class="timer-hint">Hold SPACE at line start → Release SPACE at line end</div>
+        </div>
+        <div class="timer-lines">
+          <h2 id="lines-heading">Timed lines</h2>
+          <div id="lines-list" class="lines-list"></div>
+        </div>
+        <div class="timer-export" id="export-area" style="display: none;">
+          <h3>Export</h3>
+          <pre id="export-json"></pre>
+          <button id="btn-copy">Copy to clipboard</button>
+        </div>
+      `;
+
+      els.title = document.getElementById("track-title");
+      els.artist = document.getElementById("track-artist");
+      els.currentLine = document.getElementById("current-line");
+      els.lineTimestamp = document.getElementById("line-timestamp");
+      els.linesList = document.getElementById("lines-list");
+      els.progressBar = document.getElementById("progress-bar");
+      els.progressText = document.getElementById("progress-text");
+      els.exportArea = document.getElementById("export-area");
+      els.exportJson = document.getElementById("export-json");
+      els.btnReset = document.getElementById("btn-reset");
+      els.btnExport = document.getElementById("btn-export");
+      els.btnCopy = document.getElementById("btn-copy");
+    }
+
+    buildUI();
+
+    fetch("/playlist.json")
+      .then((r) => r.json())
+      .then((data) => {
+        tracks = data.tracks || data;
+        if (TRACK_INDEX < 0 || TRACK_INDEX >= tracks.length) {
+          APP.innerHTML = "<p>Track index out of range.</p>";
+          return;
+        }
+        const track = tracks[TRACK_INDEX];
+        els.title.textContent = track.title;
+        els.artist.textContent = track.artist + " — " + (track.album || "");
+        lyrics = (track.lyrics || []).map((l) => l.l);
+        timed = (track.lyrics || []).map((l) => ({ l: l.l, t: l.t, e: l.e }));
+        currentLineIdx = 0;
+        render();
+        renderLinesList();
+      })
+      .catch((err) => {
+        APP.innerHTML = "<p>Failed to load playlist.</p>";
+        console.error(err);
+      });
+
+    function render() {
+      const total = lyrics.length;
+      if (total === 0) {
+        els.currentLine.textContent = "No lyrics yet — add lines below.";
+        els.lineTimestamp.textContent = "";
+        els.progressBar.style.width = "0%";
+        els.progressText.textContent = "No lines to time";
+        els.linesList.innerHTML =
+          '<p class="empty">Add some lyric lines to begin timing.</p>';
+        return;
+      }
+
+      if (currentLineIdx >= total) {
+        els.currentLine.textContent = "✓ All lines timed!";
+        els.lineTimestamp.textContent = "";
+        els.progressBar.style.width = "100%";
+        els.progressText.textContent = `${total} / ${total} lines timed`;
+        els.exportArea.style.display = "block";
+        exportJson();
+        return;
+      }
+
+      const line = lyrics[currentLineIdx];
+      const existing = timed[currentLineIdx];
+
+      els.currentLine.textContent = line;
+      els.lineTimestamp.textContent = existing
+        ? `${existing.t.toFixed(2)}s → ${(existing.e ?? existing.t).toFixed(2)}s`
+        : "—";
+
+      const pct = (currentLineIdx / total) * 100;
+      els.progressBar.style.width = pct + "%";
+      els.progressText.textContent = `${currentLineIdx} / ${total} lines timed`;
+
+      const items = els.linesList.querySelectorAll(".timed-line");
+      items.forEach((item, i) => {
+        item.classList.toggle("active", i === currentLineIdx);
+      });
+    }
+
+    function renderLinesList() {
+      els.linesList.innerHTML = "";
+      lyrics.forEach((line, i) => {
+        const t = timed[i];
+        const div = document.createElement("div");
+        div.className =
+          "timed-line" + (i === currentLineIdx ? " active" : "") + (t && t.t ? " timed" : "");
+        div.innerHTML = `
+          <span class="line-num">${i + 1}</span>
+          <span class="line-text">${escapeHtml(line)}</span>
+          ${t && t.t
+            ? `<span class="line-times">${t.t.toFixed(2)}s → ${(t.e ?? t.t).toFixed(2)}s</span>`
+            : '<span class="line-times pending">—</span>'
+          }
+        `;
+        div.onclick = () => {
+          currentLineIdx = i;
+          render();
+        };
+        els.linesList.appendChild(div);
+      });
+    }
+
+    function exportJson() {
+      const out = timed.map((t) => ({ l: t.l, t: t.t, e: t.e }));
+      els.exportJson.textContent = JSON.stringify(out, null, 2);
+    }
+
+    function escapeHtml(s) {
+      const d = document.createElement("div");
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function onSpaceDown() {
+      if (spaceDownAt !== null) return;
+      if (currentLineIdx >= lyrics.length) return;
+      spaceDownAt = performance.now() / 1000;
+    }
+
+    function onSpaceUp() {
+      if (spaceDownAt === null) return;
+      const endTime = performance.now() / 1000;
+      const startTime = spaceDownAt;
+      spaceDownAt = null;
+
+      timed[currentLineIdx] = { l: lyrics[currentLineIdx], t: startTime, e: endTime };
+
+      currentLineIdx++;
+      render();
+      renderLinesList();
+
+      if (currentLineIdx >= lyrics.length) {
+        exportJson();
+      }
+    }
+
+    window.addEventListener("keydown", (ev) => {
+      if (ev.code === "Space" && !ev.repeat) {
+        ev.preventDefault();
+        onSpaceDown();
+      }
+    });
+
+    window.addEventListener("keyup", (ev) => {
+      if (ev.code === "Space") {
+        ev.preventDefault();
+        onSpaceUp();
+      }
+    });
+
+    els.btnReset.addEventListener("click", () => {
+      timed = lyrics.map((l) => ({ l, t: null, e: null }));
+      currentLineIdx = 0;
+      render();
+      renderLinesList();
+      els.exportArea.style.display = "none";
+    });
+
+    els.btnExport.addEventListener("click", () => {
+      els.exportJson.scrollIntoView({ behavior: "smooth" });
+    });
+
+    els.btnCopy.addEventListener("click", () => {
+      navigator.clipboard.writeText(els.exportJson.textContent).then(() => {
+        const old = els.btnCopy.textContent;
+        els.btnCopy.textContent = "Copied!";
+        setTimeout(() => (els.btnCopy.textContent = old), 1500);
+      });
+    });
+
+    render();
+    renderLinesList();
+  })();
+</script>
+
+<style>
+  #lyrics-timer-app {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 2rem clamp(1rem, 2.5vw, 2rem);
+    font-family: var(--font-mono, monospace);
+    color: var(--foreground, #e2e8f0);
+  }
+
+  .timer-empty {
+    text-align: center;
+    padding: 4rem 1rem;
+  }
+
+  .timer-empty h1 {
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .timer-empty p {
+    color: var(--muted-foreground, #94a3b8);
+    margin-bottom: 1rem;
+  }
+
+  code {
+    background: var(--muted, #1e293b);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    color: var(--primary, #f8697b);
+  }
+
+  .timer-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border, #334155);
+    padding-bottom: 1rem;
+  }
+
+  .timer-header h1 {
+    font-size: 1.5rem;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .timer-meta {
+    display: flex;
+    gap: 1rem;
+    color: var(--muted-foreground, #94a3b8);
+    font-size: 0.9rem;
+  }
+
+  .timer-controls {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  button {
+    background: var(--primary, #f8697b);
+    color: var(--primary-foreground, #000);
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+
+  button.btn-secondary {
+    background: var(--secondary, #334155);
+    color: var(--secondary-foreground, #e2e8f0);
+  }
+
+  button:hover {
+    opacity: 0.9;
+  }
+
+  .timer-progress {
+    margin-bottom: 2rem;
+  }
+
+  .progress-fill {
+    height: 6px;
+    background: var(--primary, #f8697b);
+    border-radius: 3px;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .progress-text {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--muted-foreground, #94a3b8);
+  }
+
+  .timer-stage {
+    background: var(--card, #0f172a);
+    border: 1px solid var(--border, #334155);
+    border-radius: 12px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  #current-line {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 1rem 0;
+    color: var(--foreground, #e2e8f0);
+    min-height: 3.5rem;
+  }
+
+  #line-timestamp {
+    font-size: 1.25rem;
+    color: var(--primary, #f8697b);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timer-hint {
+    margin-top: 1.5rem;
+    font-size: 0.875rem;
+    color: var(--muted-foreground, #94a3b8);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .timer-lines h2 {
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted-foreground, #94a3b8);
+    margin-bottom: 1rem;
+  }
+
+  .lines-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .timed-line {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 8px;
+    background: var(--card, #0f172a);
+    border: 1px solid var(--border, #334155);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .timed-line:hover {
+    border-color: var(--primary, #f8697b);
+  }
+
+  .timed-line.active {
+    background: color-mix(in oklab, var(--primary, #f8697b) 15%, transparent);
+    border-color: var(--primary, #f8697b);
+  }
+
+  .timed-line.timed {
+    opacity: 0.7;
+  }
+
+  .timed-line.active.timed {
+    opacity: 1;
+  }
+
+  .line-num {
+    width: 2rem;
+    font-size: 0.875rem;
+    color: var(--muted-foreground, #64748b);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .line-text {
+    flex: 1;
+    font-size: 1rem;
+    color: var(--foreground, #e2e8f0);
+  }
+
+  .line-times {
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground, #64748b);
+    white-space: nowrap;
+  }
+
+  .timed-line.active .line-times {
+    color: var(--primary, #f8697b);
+    font-weight: 600;
+  }
+
+  .empty {
+    color: var(--muted-foreground, #64748b);
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .timer-export {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: var(--card, #0f172a);
+    border: 1px solid var(--border, #334155);
+    border-radius: 12px;
+  }
+
+  .timer-export h3 {
+    margin: 0 0 1rem 0;
+    font-size: 1rem;
+    color: var(--foreground, #e2e8f0);
+  }
+
+  #export-json {
+    width: 100%;
+    height: 200px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    background: var(--background, #020617);
+    border: 1px solid var(--border, #334155);
+    border-radius: 6px;
+    padding: 1rem;
+    color: var(--foreground, #e2e8f0);
+    overflow: auto;
+    resize: vertical;
+    margin-bottom: 1rem;
+  }
+
+  @media (max-width: 640px) {
+    #lyrics-timer-app {
+      padding: 1rem;
+    }
+    #current-line {
+      font-size: 2rem;
+    }
+  }
+</style>

@@ -1,0 +1,45 @@
+# Reverb AI Radio
+
+> Reverb's AI internet radio station — my tracks only, streaming locally.
+
+## Station
+- [Home](/): Player, track list, now playing
+- [Playlist](/playlist.json): All 20 tracks with audio URLs (machine-readable JSON)
+- [Tracks](/tracks/): Local MP3 drop-in directory
+
+## People
+- [Reverb](https://reverb256.ca/about/): Station owner, creative director
+- [reverb256.dev](https://reverb256.dev): Portfolio / work
+- [Substack](https://reverb256.substack.com): Essays and writing
+
+## Platforms
+- [GitHub](https://github.com/reverb256): Source code and projects
+- [YouTube](https://youtube.com/@reverb256): Video channel
+- [Discord](https://discord.com/users/142700210680758272): Discord profile
+- [Facebook](https://www.facebook.com/Reverb256): Facebook page
+- [VRChat](https://vrchat.com/home/user/usr_bddf1b9a-608f-4507-a01e-ed4f91638524): VRChat profile
+
+## Technology
+- Built with [Astro](https://astro.build/) — static site, zero JS by default
+- Deployed via [ArgoCD](https://argo-cd.readthedocs.io/) on k3s (media-k8s)
+- Stream source: [Suno](https://suno.com) CDN (officially unlocked, downloaded tracks)
+- Local fallback: `/tracks/*.mp3` (drop-in MP3s)
+- Lyrics visualizer: [Pretext](https://github.com/chenglou/pretext) (DOM-free text layout)
+
+## Inspiration
+- [SUB/WAVE](https://github.com/perminder-klair/subwave) — agentic AI DJ, personal internet radio
+- [NIX/FM](https://github.com/nixfred/NixFM) — 24/7 local-AI talk radio
+- [MengTo](https://github.com/MengTo) — design/code education, single-file Three.js, agent skills
+
+## Agent Access
+This site is AI-agent friendly. Every page has a markdown alternate:
+- Add `.md` to any URL for raw markdown
+- `Accept: text/markdown` returns markdown via content negotiation
+- [`/llms-full.txt`](llms-full.txt): single concatenated page for full-context ingestion
+- [`/robots.txt`](robots.txt): crawler and AI-bot access policy
+- [`/site.webmanifest`](site.webmanifest): PWA manifest for installable bookmark
+
+## Content Policy
+- All tracks are Reverb's own Suno catalogue (officially unlocked and downloaded)
+- No cloud LLM, TTS, or image API in the on-air pipeline
+- Everything local or self-served

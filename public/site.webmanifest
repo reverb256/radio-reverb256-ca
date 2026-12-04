@@ -1,0 +1,39 @@
+{
+  "name": "Reverb AI Radio",
+  "short_name": "Radio",
+  "description": "Reverb's AI internet radio station — my tracks only, streaming locally.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070c18",
+  "theme_color": "#070c18",
+  "orientation": "portrait",
+  "lang": "en",
+  "dir": "ltr",
+  "scope": "/",
+  "id": "/",
+  "categories": ["music", "radio", "entertainment"],
+  "icons": [
+    {
+      "src": "/icon-32.svg",
+      "sizes": "32x32",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.svg",
+      "sizes": "180x180",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/og/site.svg",
+      "sizes": "1200x630",
+      "type": "image/svg+xml",
+      "label": "Reverb AI Radio player"
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

@@ -1,0 +1,86 @@
+---
+// PWAInstall.astro — "Bookmark this place" install prompt
+// Shows once per session, respects the BeforeInstallPrompt event.
+// Hydrated client-side only; no server-side markup needed.
+---
+
+<script is:inline>
+  (function () {
+    var deferredPrompt = null;
+    var shown = sessionStorage.getItem("r256:pwa:shown") === "1";
+    var installed = window.matchMedia("(display-mode: standalone)").matches;
+
+    if (installed || shown) return;
+
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      showInstallPrompt();
+    });
+
+    // Fallback: if no beforeinstallprompt fires (e.g. iOS Safari), still offer
+    // a manual bookmark hint after a short delay.
+    if (!deferredPrompt && !shown) {
+      setTimeout(showInstallPrompt, 5000);
+    }
+
+    function showInstallPrompt() {
+      if (shown) return;
+      shown = true;
+      sessionStorage.setItem("r256:pwa:shown", "1");
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "r256-pwa-install";
+      btn.className =
+        "fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full border border-border bg-card/90 p-3 shadow-xl backdrop-blur text-sm font-mono transition-all hover:bg-card text-foreground hover:text-primary";
+      btn.innerHTML =
+        '<svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>' +
+        '<span>Bookmark this place</span>';
+
+      var dismiss = document.createElement("button");
+      dismiss.type = "button";
+      dismiss.className = "rounded-full p-1 text-muted-foreground hover:text-foreground ml-2 shrink-0";
+      dismiss.innerHTML = '<svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+      dismiss.title = "Dismiss";
+      btn.appendChild(dismiss);
+
+      dismiss.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        document.body.removeChild(btn);
+      });
+
+      btn.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function () {
+            deferredPrompt = null;
+          });
+        }
+        document.body.removeChild(btn);
+      });
+
+      document.body.appendChild(btn);
+
+      // Auto-dismiss after 20 seconds
+      setTimeout(function () {
+        if (document.body.contains(btn)) {
+          document.body.removeChild(btn);
+        }
+      }, 20000);
+    }
+  })();
+</script>
+
+<style>
+  #r256-pwa-install {
+    animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>

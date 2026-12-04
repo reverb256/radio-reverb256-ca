@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="radio-og-title">
+  <title id="radio-og-title">Reverb AI Radio — OG image</title>
+  <defs>
+    <linearGradient id="radio-og-tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141d33"/>
+      <stop offset="1" stop-color="#070c18"/>
+    </linearGradient>
+    <radialGradient id="radio-og-glow" cx="0.5" cy="0.9" r="0.9">
+      <stop offset="0" stop-color="#347caf" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#347caf" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#radio-og-tile)"/>
+  <rect width="1200" height="630" fill="url(#radio-og-glow)"/>
+
+  <!-- central broadcast tail, scaled up -->
+  <g transform="translate(540, 315)">
+    <rect x="-80" y="-120" width="40" height="240" rx="20" fill="#ec5f72" fill-opacity="1.00"/>
+    <rect x="-20" y="-60" width="40" height="120" rx="20" fill="#cc4a5c" fill-opacity="1.00"/>
+    <rect x="40"  y="-10" width="40" height="80"  rx="20" fill="#3db4d0" fill-opacity="1.00"/>
+    <rect x="100" y="30"  width="40" height="60"  rx="20" fill="#347caf" fill-opacity="0.95"/>
+    <rect x="160" y="60"  width="40" height="40" rx="20" fill="#53567f" fill-opacity="1.00"/>
+  </g>
+
+  <!-- subtle wave lines across the width -->
+  <g stroke="#72a6c2" stroke-opacity="0.15" stroke-width="2" fill="none">
+    <path d="M 200 520 Q 600 380 1000 520"/>
+    <path d="M 400 560 Q 800 420 1180 560"/>
+  </g>
+</svg>

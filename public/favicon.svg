@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="radio-favicon-title">
+  <title id="radio-favicon-title">Reverb AI Radio — favicon</title>
+  <defs>
+    <linearGradient id="radio-tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141d33"/>
+      <stop offset="1" stop-color="#070c18"/>
+    </linearGradient>
+    <radialGradient id="radio-glow" cx="0.5" cy="0.95" r="0.8">
+      <stop offset="0" stop-color="#347caf" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#347caf" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.5" fill="url(#radio-tile)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.5" fill="url(#radio-glow)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.5" fill="none" stroke="#72a6c2" stroke-opacity="0.30" stroke-width="1.5"/>
+
+  <!-- broadcast signal tail — same decay motif as Reverb256 -->
+  <g>
+    <rect x="9.0"  y="10.0" width="6" height="44" rx="3" fill="#ec5f72" fill-opacity="1.00"/>
+    <rect x="19.0" y="16.0" width="6" height="32" rx="3" fill="#cc4a5c" fill-opacity="1.00"/>
+    <rect x="29.0" y="21.0" width="6" height="22" rx="3" fill="#3db4d0" fill-opacity="1.00"/>
+    <rect x="39.0" y="25.0" width="6" height="14" rx="3" fill="#347caf" fill-opacity="0.95"/>
+    <rect x="49.0" y="27.0" width="6" height="10" rx="3" fill="#53567f" fill-opacity="1.00"/>
+  </g>
+</svg>

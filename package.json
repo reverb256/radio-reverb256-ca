@@ -1,0 +1,38 @@
+{
+  "name": "radio-reverb256-ca",
+  "type": "module",
+  "version": "0.1.0",
+  "packageManager": "npm@10.5.0",
+  "description": "Reverb's AI internet radio station — my tracks only, streaming locally.",
+  "author": "reverb256 <129622142+reverb256@users.noreply.github.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/reverb256/radio-reverb256-ca.git"
+  },
+  "bugs": {
+    "url": "https://github.com/reverb256/radio-reverb256-ca/issues"
+  },
+  "homepage": "https://radio.reverb256.ca",
+  "keywords": [
+    "radio",
+    "astro",
+    "suno",
+    "ai-dj",
+    "music",
+    "static-site"
+  ],
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@chenglou/pretext": "^1.0.0",
+    "astro": "^4.16.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5"
+  }
+}

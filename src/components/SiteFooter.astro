@@ -1,0 +1,201 @@
+---
+const year = new Date().getFullYear();
+
+const YOUTUBE_URL = "https://youtube.com/@reverb256";
+const VRCHAT_URL = "https://vrchat.com/home/user/usr_bddf1b9a-608f-4507-a01e-ed4f91638524";
+const DISCORD_URL = "https://discord.com/users/142700210680758272";
+const FACEBOOK_URL = "https://www.facebook.com/Reverb256";
+const SUBSTACK_URL = "https://reverb256.substack.com";
+const SITE_EMAIL = "hey@reverb256.ca";
+
+// One class string for every footer link, so a new entry cannot drift from the
+// links that were already here.
+const linkClass =
+  "inline-block py-1 text-foreground/80 underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary";
+---
+
+{/* The footer is also the page's h-card: the handle, this site, the pitch site
+   and the one public mailbox. The two <data> nodes are hidden, so nothing on
+   screen moves; parsers read their values. No real name, no location. */}
+<footer class="h-card mt-16 border-t border-border/70 font-mono text-micro text-muted-foreground">
+  <data hidden class="p-name p-nickname" value="Reverb256"></data>
+  <data hidden class="u-url u-uid" value="https://radio.reverb256.ca/"></data>
+  {/* Footer accent: the three glyphs as a quiet mark on the hairline. */}
+  <div class="footer-glyphs" aria-hidden="true"></div>
+  <div class="mx-auto flex max-w-6xl flex-wrap justify-between gap-3 px-5 py-6 sm:px-6">
+    <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+      © {year} Reverb
+      <span class="text-muted-foreground/80"> · </span>
+      <a href="/now/" class={linkClass}>Now</a>
+    </span>
+    <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <a href={`mailto:${SITE_EMAIL}`} class={linkClass}>{SITE_EMAIL}</a>
+      <span class="text-muted-foreground/80"> · </span>
+      <a
+        href={YOUTUBE_URL}
+        rel="me"
+        class={linkClass + " inline-flex items-center gap-1.5"}
+      >
+        <svg
+          class="size-3.5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path>
+        </svg>
+        YouTube
+      </a>
+      <span class="text-muted-foreground/80"> · </span>
+      <a
+        href={VRCHAT_URL}
+        class={linkClass + " inline-flex items-center gap-1.5"}
+      >
+        <svg
+          class="size-3.5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M22.732 6.767H1.268A1.27 1.27 0 0 0 0 8.035v5.296c0 .7.57 1.268 1.268 1.268h18.594l1.725 2.22c.215.275.443.415.68.415.153 0 .296-.06.403-.167.128-.129.193-.308.193-.536l-.002-1.939A1.27 1.27 0 0 0 24 13.331V8.035c0-.7-.569-1.269-1.268-1.269Z"></path>
+        </svg>
+        VRChat
+      </a>
+      <span class="text-muted-foreground/80"> · </span>
+      <a
+        href={DISCORD_URL}
+        aria-label="Discord: Reverb256"
+        class={linkClass + " inline-flex items-center gap-1.5"}
+      >
+        <svg
+          class="size-3.5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"></path>
+        </svg>
+        Discord
+      </a>
+      <span class="text-muted-foreground/80"> · </span>
+      <a
+        href={SUBSTACK_URL}
+        rel="me"
+        class={linkClass + " inline-flex items-center gap-1.5"}
+      >
+        <svg
+          class="size-3.5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"></path>
+        </svg>
+        Substack
+      </a>
+      <span class="text-muted-foreground/80"> · </span>
+      <a
+        href={FACEBOOK_URL}
+        rel="me noopener"
+        aria-label="Reverb256 on Facebook"
+        class={linkClass + " inline-flex items-center gap-1.5"}
+      >
+        <svg
+          class="size-3.5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"></path>
+        </svg>
+        Facebook
+      </a>
+      <span class="text-muted-foreground/80"> · </span>
+      <a href="https://reverb256.dev" rel="me" class={linkClass + " u-url"}>reverb256.dev</a>
+      <span class="text-muted-foreground/80"> · </span>work &amp; services
+    </span>
+    <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span class="text-muted-foreground/80">Inspired by:</span>
+      <a href="https://github.com/perminder-klair/subwave" class={linkClass + " inline-flex items-center gap-1.5"}>SUB/WAVE</a>
+      <span class="text-muted-foreground/80"> · </span>
+      <a href="https://github.com/nixfred/NixFM" class={linkClass + " inline-flex items-center gap-1.5"}>NIX/FM</a>
+      <span class="text-muted-foreground/80"> · </span>
+      <a href="https://github.com/MengTo" class={linkClass + " inline-flex items-center gap-1.5"}>MengTo</a>
+    </span>
+  </div>
+</footer>
+
+<style is:global>
+  footer {
+    margin-top: 4rem;
+    border-top: 1px solid color-mix(in oklab, var(--border) 53%, transparent);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted-foreground);
+  }
+
+  footer .footer-glyphs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding-top: 0.9rem;
+    pointer-events: none;
+  }
+
+  footer > div {
+    margin-inline: auto;
+    max-width: 72rem;
+    width: 100%;
+    padding-inline: clamp(1rem, 2.5vw, 1.75rem);
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: between;
+    gap: 0.75rem;
+  }
+
+  footer > div > span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+  }
+
+  footer > div > span:first-child {
+    gap-x: 0.5rem;
+    gap-y: 1rem;
+  }
+
+  footer > div > span:last-child {
+    gap-x: 1rem;
+    gap-y: 1rem;
+    justify-content: flex-end;
+  }
+
+  footer a {
+    color: var(--muted-foreground);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  }
+
+  footer a:hover {
+    color: var(--primary);
+    text-decoration-color: var(--primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
