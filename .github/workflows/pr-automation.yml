@@ -79,7 +79,11 @@ jobs:
       - uses: actions/github-script@v7
         with:
           script: |
-            const pr = github.event.pull_request;
+            const pr = context.payload.pull_request;
+            if (!pr) {
+              console.log('No pull_request in event payload, skipping');
+              return;
+            }
             const body = pr.body || '';
 
             // Look for kanban task reference (t_xxxxxxxx) or issue number in body
@@ -118,7 +122,11 @@ jobs:
       - uses: actions/github-script@v7
         with:
           script: |
-            const pr = github.event.pull_request;
+            const pr = context.payload.pull_request;
+            if (!pr) {
+              console.log('No pull_request in event payload, skipping');
+              return;
+            }
             const body = pr.body || '';
 
             // Find issue references in PR body and close them
