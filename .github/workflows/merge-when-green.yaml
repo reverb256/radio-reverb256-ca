@@ -14,12 +14,18 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Check ready-to-merge label
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           LABELS=$(gh pr view ${{ github.event.pull_request.number }} --json labels --jq '.labels[].name')
           echo "$LABELS" | grep -q "ready-to-merge" || { echo "No ready-to-merge label"; exit 0; }
       - name: Check CI status
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           STATE=$(gh pr view ${{ github.event.pull_request.number }} --json statusCheckRollup --jq '.statusCheckRollup[] | select(.name=="check" or .name=="merge") | .conclusion')
           echo "$STATE" | grep -q "success" || { echo "CI not green"; exit 1; }
       - name: Merge PR
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: gh pr merge ${{ github.event.pull_request.number }} --squash --delete-branch
