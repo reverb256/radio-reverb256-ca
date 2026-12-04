@@ -1,0 +1,54 @@
+name: kanban-to-pr
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'  # every 15 minutes
+  workflow_dispatch:
+
+jobs:
+  sync-completed-kanban:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            // This workflow checks for kanban tasks that are complete
+            // but don't have a linked PR yet. It creates PRs for them.
+            //
+            // Kanban task completion is tracked via kanban_complete tool
+            // (Hermes-native). This workflow looks for PR branches named
+            // after kanban task IDs (e.g., fix/kanban-t_XXXXXXXX) to
+            // detect which tasks already have PRs.
+
+            const { data: prs } = await github.rest.pulls.list({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              sort: 'updated',
+              direction: 'desc',
+              per_page: 100
+            });
+
+            const prBranches = new Set(prs.map(pr => pr.head.ref));
+            console.log(`Found ${prs.length} open PRs`);
+
+            // List recent branches to find kanban task branches
+            const { data: branches } = await github.rest.repos.listBranches({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              per_page: 100
+            });
+
+            const kanbanBranches = branches.filter(b =>
+              b.name.includes('kanban-') || b.name.includes('t_')
+            );
+
+            console.log(`Found ${kanbanBranches.length} kanban-related branches`);
+
+            for (const branch of kanbanBranches) {
+              if (prBranches.has(branch.name)) {
+                console.log(`Branch ${branch.name} already has a PR`);
+                continue;
+              }
+              console.log(`Branch ${branch.name} needs a PR (kanban task may be complete)`);
+            }

@@ -1,0 +1,136 @@
+name: pr-automation
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  check_suite:
+    types: [completed]
+  schedule:
+    - cron: '*/5 * * * *'  # every 5 minutes
+  workflow_dispatch:
+
+jobs:
+  auto-ready-to-merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: prs } = await github.rest.pulls.list({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              sort: 'updated',
+              direction: 'desc',
+              per_page: 100
+            });
+
+            for (const pr of prs) {
+              // Get PR with labels and status checks
+              const { data: prDetail } = await github.rest.pulls.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: pr.number
+              });
+
+              const hasReadyToMerge = prDetail.labels.some(l => l.name === 'ready-to-merge');
+              if (hasReadyToMerge) continue; // already labeled
+
+              // Get combined status for this PR's head sha
+              const { data: status } = await github.rest.repos.getCombinedStatusForRef({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: prDetail.head.sha
+              });
+
+              // CI must be success and no pending/failed states
+              if (status.state === 'success' && status.total_count > 0) {
+                // Check no pending states
+                const hasPending = status.statuses.some(s => s.state === 'pending');
+                const hasFailure = status.statuses.some(s => s.state === 'failure' || s.state === 'error');
+                if (!hasPending && !hasFailure) {
+                  await github.rest.issues.addLabels({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: pr.number,
+                    labels: ['ready-to-merge']
+                  });
+                  console.log(`PR #${pr.number}: added ready-to-merge label (CI green)`);
+                } else {
+                  console.log(`PR #${pr.number}: CI not clean (pending=${hasPending}, failure=${hasFailure})`);
+                }
+              } else {
+                console.log(`PR #${pr.number}: CI state=${status.state}`);
+              }
+            }
+
+  link-pr-to-issue:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && (github.event.action == 'opened' || github.event.action == 'synchronize' || github.event.action == 'reopened')
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = github.event.pull_request;
+            const body = pr.body || '';
+            const title = pr.title;
+
+            // Look for kanban task reference (t_xxxxxxxx) or issue number in body
+            const kanbanMatch = body.match(/t_[a-f0-9]{8}/);
+            const issueMatch = body.match(/#(\d+)/);
+
+            if (kanbanMatch) {
+              console.log(`PR #${pr.number} references kanban task ${kanbanMatch[0]}`);
+            }
+
+            if (issueMatch) {
+              const issueNum = parseInt(issueMatch[1]);
+              // Verify issue exists
+              try {
+                await github.rest.issues.get({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNum
+                });
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNum,
+                  body: `🔗 **PR #${pr.number}** linked to this issue: ${pr.title}\n${pr.html_url}\n\nThis PR will close this issue when merged.`
+                });
+                console.log(`PR #${pr.number} linked to issue #${issueNum}`);
+              } catch (e) {
+                console.log(`Issue #${issueNum} not found, skipping link`);
+              }
+            }
+
+  close-issues-on-merge:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.merged == true
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = github.event.pull_request;
+            const body = pr.body || '';
+
+            // Find issue references in PR body and close them
+            const issueRefs = body.match(/#(\d+)/g);
+            if (issueRefs) {
+              for (const ref of issueRefs) {
+                const issueNum = parseInt(ref.replace('#', ''));
+                try {
+                  await github.rest.issues.update({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: issueNum,
+                    state: 'closed',
+                    state_reason: 'completed'
+                  });
+                  console.log(`Closed issue #${issueNum} via PR #${pr.number}`);
+                } catch (e) {
+                  console.log(`Could not close issue #${issueNum}: ${e.message}`);
+                }
+              }
+            }
