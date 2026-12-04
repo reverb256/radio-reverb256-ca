@@ -4,11 +4,18 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  check_run:
+    types: [completed]
   check_suite:
     types: [completed]
   schedule:
     - cron: '*/5 * * * *'  # every 5 minutes
   workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
 
 jobs:
   auto-ready-to-merge:
@@ -74,7 +81,6 @@ jobs:
           script: |
             const pr = github.event.pull_request;
             const body = pr.body || '';
-            const title = pr.title;
 
             // Look for kanban task reference (t_xxxxxxxx) or issue number in body
             const kanbanMatch = body.match(/t_[a-f0-9]{8}/);
