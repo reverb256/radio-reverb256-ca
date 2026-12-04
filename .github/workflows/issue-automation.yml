@@ -7,6 +7,10 @@ on:
     - cron: '0 * * * *'  # hourly sync
   workflow_dispatch:
 
+concurrency:
+  group: issue-automation-${{ github.event.issue.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   auto-label:
     runs-on: ubuntu-latest

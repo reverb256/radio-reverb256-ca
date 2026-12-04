@@ -18,6 +18,10 @@ permissions:
   issues: write
   pull-requests: write
 
+concurrency:
+  group: pr-automation-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   auto-ready-to-merge:
     runs-on: ubuntu-latest
