@@ -13,18 +13,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+      - name: Wait for CI to be green (retry up to 5 min)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PR_NUM=${{ github.event.pull_request.number }}
+          for i in $(seq 1 10); do
+            STATE=$(gh pr view $PR_NUM --json statusCheckRollup --jq '.statusCheckRollup[] | select(.name=="check" or .name=="merge") | .conclusion' 2>/dev/null || echo "")
+            if echo "$STATE" | grep -qi "success"; then
+              echo "CI is green on attempt $i"
+              exit 0
+            fi
+            echo "CI not green yet (attempt $i/10), waiting 30s..."
+            sleep 30
+          done
+          echo "CI did not turn green within 5 minutes"
+          exit 1
       - name: Check ready-to-merge label
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           LABELS=$(gh pr view ${{ github.event.pull_request.number }} --json labels --jq '.labels[].name')
           echo "$LABELS" | grep -q "ready-to-merge" || { echo "No ready-to-merge label"; exit 0; }
-      - name: Check CI status
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          STATE=$(gh pr view ${{ github.event.pull_request.number }} --json statusCheckRollup --jq '.statusCheckRollup[] | select(.name=="check" or .name=="merge") | .conclusion')
-          echo "$STATE" | grep -qi "success" || { echo "CI not green"; exit 1; }
       - name: Merge PR
         env:
           GH_TOKEN: ${{ github.token }}
