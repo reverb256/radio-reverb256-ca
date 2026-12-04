@@ -30,7 +30,9 @@
   },
   "dependencies": {
     "@chenglou/pretext": "^1.0.0",
-    "astro": "^4.16.0"
+    "astro": "^4.16.0",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5"

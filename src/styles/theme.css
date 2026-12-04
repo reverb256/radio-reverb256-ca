@@ -1,81 +1,108 @@
 /* ============================================================================
-   radio.reverb256.ca — shared design tokens with reverb256.ca (blog)
-   Canonical palette: midnight-navy sky, cobalt cloud banks, coral rim light,
-   cyan haze, dusty violet, starlight text. All OKLCH.
+   reverb256 — shared design tokens (shadcn/ui, OKLCH, dark only)
+
+   CANONICAL COPY: reverb256/blog — src/styles/theme.css
+   MIRROR:         reverb256/reverb256.github.io — astro-portfolio/src/styles/theme.css
+
+   The two files must stay byte-identical. Edit the blog copy, then copy it over:
+
+       cp ~/Work/blog/src/styles/theme.css \
+          ~/Work/reverb256.github.io/astro-portfolio/src/styles/theme.css
+       cp ~/Work/blog/tokens/reverb256.tokens.json \
+          ~/Work/reverb256.github.io/astro-portfolio/tokens/reverb256.tokens.json
+
+   The palette is taken from the cover of "These Worlds Are Made of Light"
+   (public/music/these-worlds-are-made-of-light-1024.webp): a midnight-navy sky,
+   cobalt cloud banks, a coral rim light along the horizon, cyan haze, dusty
+   violet at the distance and starlight text. Every colour is OKLCH; the hex on
+   each line is its sRGB realisation, and docs/palette.md holds the swatches and
+   the contrast checks.
+
+   Three families carry the look:
+
+     coral    the rim light. --primary is the ink step that clears AA on both
+              surfaces; --glow-coral is the cover's own coral, kept for light.
+     cyan     the haze. Links, the accent-foreground, the second glow.
+     violet   the distance. Hairlines, the plum shadow, the third data series.
+
+   Coral as text: text in coral uses --primary (#f8697b, 4.50:1 on a card).
+   The cover coral #ec5f72 (--glow-coral, --ring, and the OC accent) is for
+   art, glows and focus rings only; as text it is 3.98:1 on a card and fails
+   AA. tests/tokens.test.mjs enforces this.
+
+   Machine-readable copy: tokens/reverb256.tokens.json (W3C DTCG), generated
+   by `node scripts/tokens.mjs`. Copy theme.css AND the JSON to the mirror.
+
+   Dark is the only theme. `:root` carries the dark values; <html> also gets
+   class="dark" so `dark:` utilities resolve if a component asks for them.
    ============================================================================ */
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
   color-scheme: dark;
+
   --radius: 0.5rem;
+
+  /* Height of the fixed bottom player (#site-player), including its 1px top
+     border. SitePlayer.astro sets the real value on html.has-site-player and
+     keeps its body padding in step; pages that reserve room above the bar (the
+     home hero on phones) read this instead of hard-coding 104px. Zero while no
+     player is rendered, so the reservation collapses. */
+  --site-player-h: 0px;
 
   /* Surfaces — midnight sky, then the cobalt bank above it. */
   --background: oklch(0.1559 0.0272 265.22); /* #070c18 */
-  --foreground: oklch(0.946 0.0141 268.49); /* #e9edf7 starlight */
+  --foreground: oklch(0.946 0.0141 268.49); /* #e9edf7  starlight, 16.67:1 */
   --card: oklch(0.3158 0.0742 259.91); /* #1a3157 */
-  --card-foreground: oklch(0.946 0.0141 268.49); /* #e9edf7 */
+  --card-foreground: oklch(0.946 0.0141 268.49); /* #e9edf7  11.06:1 on card */
+  --popover: oklch(0.3158 0.0742 259.91); /* #1a3157 */
+  --popover-foreground: oklch(0.946 0.0141 268.49); /* #e9edf7 */
 
-  /* Brand — the coral rim light. */
+  /* Brand — the coral rim light. The ink step clears AA on the card as well as
+     the page: 6.79:1 on the background, 4.50:1 on a card. */
   --primary: oklch(0.7022 0.1753 15.16); /* #f8697b */
-  --primary-foreground: oklch(0.14 0.03 266.62); /* #050815 */
+  --primary-foreground: oklch(0.14 0.03 266.62); /* #050815  better APCA on primary, 6.94:1 */
 
-  /* Cobalt cloud bank, as a raised surface. */
+  /* Cobalt cloud bank, as a raised surface. 4.97:1 with the light text. */
   --secondary: oklch(0.5046 0.0945 242.83); /* #2c6a96 */
+  --secondary-foreground: oklch(0.96 0.012 268.49); /* #eef2fa  5.19:1 on secondary */
 
-  /* Cyan haze, as a hover surface and link colour. */
+  /* Cyan haze, as a hover surface and as the text on it. 5.00:1. */
   --accent: oklch(0.3293 0.053 237.24); /* #17394d */
-  --accent-foreground: oklch(0.716 0.1102 216.85); /* #3db4d0 */
-  --link: oklch(0.716 0.1102 216.85); /* #3db4d0 */
+  --accent-foreground: oklch(0.716 0.1102 216.85); /* #3db4d0  8.04:1 on the page */
 
   --muted: oklch(0.246 0.0535 261.83); /* #12203a */
-  --muted-foreground: oklch(0.78 0.07 232.58); /* #8ac0dd */
+  --muted-foreground: oklch(0.78 0.07 232.58); /* #8ac0dd  9.92:1 page, 6.58:1 card */
 
+  /* Deep coral-red for errors: white on it is 4.66:1, so the destructive
+     variant in the component kit stays legible. */
+  --destructive: oklch(0.5801 0.1637 15.16); /* #c8475a */
+
+  /* Dusty violet at the distance, plum in the shadow. */
   --border: oklch(0.4681 0.0663 280.28); /* #53567f */
-  --ring: oklch(0.6699 0.1743 15.01); /* #ec5f72 cover coral */
+  --input: oklch(0.601 0.0764 278.55); /* #767cae  4.72:1 page, 3.25:1 card */
+  --ring: oklch(0.6699 0.1743 15.01); /* #ec5f72  the cover coral */
 
-  /* Light sources: glows, rim light — never text. */
+  /* Cyan haze, as the link colour. 8.04:1 on the background. */
+  --link: oklch(0.716 0.1102 216.85); /* #3db4d0 */
+
+  /* Light sources: glows, rim light and gradient stops only — never text.
+     --glow-coral is the cover's own coral, unmodified. */
   --glow-coral: oklch(0.6699 0.1743 15.01); /* #ec5f72 */
-  --glow-coral-deep: oklch(0.5904 0.1645 15.55);
-  --glow-violet: oklch(0.4681 0.0663 280.28);
-  --glow-plum: oklch(0.3354 0.0604 300.8);
+  --glow-coral-deep: oklch(0.5904 0.1645 15.55); /* #cc4a5c */
+  --glow-violet: oklch(0.4681 0.0663 280.28); /* #53567f */
+  --glow-plum: oklch(0.3354 0.0604 300.8); /* #3c2f51 */
 
-  /* Data colours. */
-  --chart-1: oklch(0.6699 0.1743 15.01);
-  --chart-2: oklch(0.5642 0.1065 242.86);
-  --chart-3: oklch(0.7001 0.0979 314.36);
-  --chart-4: oklch(0.699 0.0687 232.58);
-  --chart-5: oklch(0.5904 0.1645 15.55);
+  /* Data colours: coral, cobalt, dusty violet, pale cyan, deep coral. */
+  --chart-1: oklch(0.6699 0.1743 15.01); /* #ec5f72 */
+  --chart-2: oklch(0.5642 0.1065 242.86); /* #347caf */
+  --chart-3: oklch(0.7001 0.0979 314.36); /* #b58cc9 */
+  --chart-4: oklch(0.699 0.0687 232.58); /* #72a6c2 */
+  --chart-5: oklch(0.5904 0.1645 15.55); /* #cc4a5c */
 
+  /* Prose measure. */
   --measure: 65ch;
-
-  /* Type stack. */
-  --font-sans: Inter, system-ui, -apple-system, sans-serif;
-  --font-display: "Bebas Neue", Inter, system-ui, sans-serif;
-  --font-mono: "Fira Code", ui-monospace, monospace;
-
-  --text-hero: clamp(2.75rem, 1.6rem + 5vw, 4.5rem);
-  --text-hero--line-height: 0.95;
-  --text-hero--letter-spacing: 0.01em;
-  --text-display: clamp(2rem, 1.3rem + 3vw, 3.25rem);
-  --text-display--line-height: 1;
-  --text-display--letter-spacing: 0.01em;
-  --text-title: clamp(1.5rem, 1.2rem + 1.4vw, 2rem);
-  --text-title--line-height: 1.15;
-  --text-lead: 1.125rem;
-  --text-lead--line-height: 1.6;
-  --text-small: 0.875rem;
-  --text-small--line-height: 1.5;
-  --text-micro: 0.72rem;
-  --text-micro--line-height: 1.4;
-
-  --space-section: clamp(1.75rem, 1.2rem + 2vw, 3rem);
-  --space-card: clamp(0.85rem, 0.6rem + 1vw, 1.25rem);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
 }
 
 @supports (color: oklch(from red l c h)) {
@@ -91,5 +118,199 @@
     --accent-foreground-soft: oklch(from var(--accent-foreground) l c h / 0.18);
     --chart-1-soft: oklch(from var(--chart-1) l c h / 0.22);
     --card-border-tint: oklch(from var(--glow-coral) l c h / 0.22);
+  }
+}
+
+@media (color-gamut: p3) {
+  :root {
+    --primary: oklch(0.7022 0.231 15.16);
+    --glow-coral: oklch(0.6699 0.235 15.01);
+    --glow-coral-deep: oklch(0.5904 0.222 15.55);
+    --ring: oklch(0.6699 0.235 15.01);
+    --link: oklch(0.716 0.149 216.85);
+    --accent-foreground: oklch(0.716 0.149 216.85);
+    --chart-1: oklch(0.6699 0.235 15.01);
+    --chart-2: oklch(0.5642 0.144 242.86);
+    --chart-3: oklch(0.7001 0.132 314.36);
+    --chart-4: oklch(0.699 0.093 232.58);
+    --chart-5: oklch(0.5904 0.222 15.55);
+    --glow-violet: oklch(0.4681 0.089 280.28);
+    --glow-plum: oklch(0.3354 0.082 300.8);
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-glow-coral: var(--glow-coral);
+  --color-glow-coral-deep: var(--glow-coral-deep);
+  --color-glow-violet: var(--glow-violet);
+  --color-glow-plum: var(--glow-plum);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* One type stack for both sites: Inter for text, Bebas Neue for display,
+     Fira Code for the terminal motif. Each app loads the faces from
+     @fontsource; this file only names them. */
+  --font-sans: Inter, system-ui, -apple-system, sans-serif;
+  --font-display: "Bebas Neue", Inter, system-ui, sans-serif;
+  --font-mono: "Fira Code", ui-monospace, monospace;
+
+  /* Type scale: clamp() so a phone and a 1280-wide desktop use the same rules. */
+  --text-hero: clamp(2.75rem, 1.6rem + 5vw, 4.5rem);
+  --text-hero--line-height: 0.95;
+  --text-hero--letter-spacing: 0.01em;
+  --text-display: clamp(2rem, 1.3rem + 3vw, 3.25rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: 0.01em;
+  --text-title: clamp(1.5rem, 1.2rem + 1.4vw, 2rem);
+  --text-title--line-height: 1.15;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-micro: 0.72rem;
+  --text-micro--line-height: 1.4;
+
+  /* Fluid rhythm: phones stay tight, wide screens breathe without dead zones. */
+  --space-section: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+  --space-card: clamp(0.85rem, 0.6rem + 1vw, 1.25rem);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: oklch(0.7022 0.1753 15.16 / 0.35);
+    color: var(--foreground);
+  }
+
+  @media (prefers-contrast: more) {
+    :root {
+      --muted-foreground: oklch(0.82 0.05 232.58);
+      --border: oklch(0.62 0.07 280.28);
+      --input: oklch(0.72 0.07 279.15);
+    }
+    .card-glass,
+    .card-glass.is-blurred {
+      background-color: var(--card);
+      @apply backdrop-blur-none;
+    }
+    :focus-visible {
+      outline-width: 3px;
+      outline-offset: 4px;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .card-glass,
+    .card-glass.is-blurred {
+      background-color: var(--card);
+      @apply backdrop-blur-none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :root {
+      color-scheme: dark;
+    }
+    *,
+    *::before,
+    *::after {
+      background-image: none !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      forced-color-adjust: none;
+    }
+    :root {
+      --background: Canvas;
+      --foreground: CanvasText;
+      --card: Canvas;
+      --card-foreground: CanvasText;
+      --popover: Canvas;
+      --popover-foreground: CanvasText;
+      --primary: ButtonText;
+      --primary-foreground: Canvas;
+      --secondary: ButtonFace;
+      --secondary-foreground: ButtonText;
+      --accent: ButtonFace;
+      --accent-foreground: ButtonText;
+      --muted: Canvas;
+      --muted-foreground: GrayText;
+      --destructive: ButtonText;
+      --border: ButtonText;
+      --input: ButtonText;
+      --ring: Highlight;
+      --link: LinkText;
+      --glow-coral: ButtonText;
+      --glow-coral-deep: ButtonText;
+      --glow-violet: ButtonText;
+      --glow-plum: ButtonText;
+      --chart-1: ButtonText;
+      --chart-2: ButtonText;
+      --chart-3: ButtonText;
+      --chart-4: ButtonText;
+      --chart-5: ButtonText;
+    }
+    a {
+      color: LinkText;
+    }
+    button,
+    .btn-accent,
+    .btn-outline {
+      border: 1px solid ButtonText;
+    }
+    :focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
   }
 }

@@ -1,0 +1,508 @@
+{
+  "$description": "reverb256 brand tokens (reverb256.ca + reverb256.dev). Generated from src/styles/theme.css by scripts/tokens.mjs; do not edit by hand.",
+  "$extensions": {
+    "ca.reverb256.source": {
+      "file": "src/styles/theme.css",
+      "sha256": "f65d2a7021a6569bd5894efa87156b9e1a88bcb45d0ef1542e865351e8e0c115"
+    },
+    "ca.reverb256.rules": {
+      "coral-text": "Text in coral uses --primary (#f8697b). The cover coral #ec5f72 (--glow-coral, --ring, the OC accent) is for art, glows and focus rings only: it is 3.98:1 on a card."
+    }
+  },
+  "color": {
+    "background": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.1559,
+          0.0272,
+          265.22
+        ],
+        "alpha": 1,
+        "hex": "#070c18"
+      }
+    },
+    "foreground": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.946,
+          0.0141,
+          268.49
+        ],
+        "alpha": 1,
+        "hex": "#e9edf7"
+      }
+    },
+    "card": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.3158,
+          0.0742,
+          259.91
+        ],
+        "alpha": 1,
+        "hex": "#1a3157"
+      }
+    },
+    "card-foreground": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.946,
+          0.0141,
+          268.49
+        ],
+        "alpha": 1,
+        "hex": "#e9edf7"
+      }
+    },
+    "popover": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.3158,
+          0.0742,
+          259.91
+        ],
+        "alpha": 1,
+        "hex": "#1a3157"
+      }
+    },
+    "popover-foreground": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.946,
+          0.0141,
+          268.49
+        ],
+        "alpha": 1,
+        "hex": "#e9edf7"
+      }
+    },
+    "primary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.7022,
+          0.1753,
+          15.16
+        ],
+        "alpha": 1,
+        "hex": "#f8697b"
+      },
+      "$extensions": {
+        "ca.reverb256.p3": {
+          "colorSpace": "oklch",
+          "components": [
+            0.7022,
+            0.231,
+            15.16
+          ]
+        }
+      }
+    },
+    "primary-foreground": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.14,
+          0.03,
+          266.62
+        ],
+        "alpha": 1,
+        "hex": "#050815"
+      }
+    },
+    "secondary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.5046,
+          0.0945,
+          242.83
+        ],
+        "alpha": 1,
+        "hex": "#2c6a96"
+      }
+    },
+    "secondary-foreground": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.96,
+          0.012,
+          268.49
+        ],
+        "alpha": 1,
+        "hex": "#eef2fa"
+      }
+    },
+    "accent": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.3293,
+          0.053,
+          237.24
+        ],
+        "alpha": 1,
+        "hex": "#17394d"
+      }
+    },
+    "accent-foreground": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.716,
+          0.1102,
+          216.85
+        ],
+        "alpha": 1,
+        "hex": "#3db4d0"
+      },
+      "$extensions": {
+        "ca.reverb256.p3": {
+          "colorSpace": "oklch",
+          "components": [
+            0.716,
+            0.149,
+            216.85
+          ]
+        }
+      }
+    },
+    "muted": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.246,
+          0.0535,
+          261.83
+        ],
+        "alpha": 1,
+        "hex": "#12203a"
+      }
+    },
+    "muted-foreground": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.78,
+          0.07,
+          232.58
+        ],
+        "alpha": 1,
+        "hex": "#8ac0dd"
+      }
+    },
+    "destructive": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.5801,
+          0.1637,
+          15.16
+        ],
+        "alpha": 1,
+        "hex": "#c8475a"
+      }
+    },
+    "border": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.4681,
+          0.0663,
+          280.28
+        ],
+        "alpha": 1,
+        "hex": "#53567f"
+      }
+    },
+    "input": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.601,
+          0.0764,
+          278.55
+        ],
+        "alpha": 1,
+        "hex": "#767cae"
+      }
+    },
+    "ring": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.6699,
+          0.1743,
+          15.01
+        ],
+        "alpha": 1,
+        "hex": "#ec5f72"
+      },
+      "$extensions": {
+        "ca.reverb256.p3": {
+          "colorSpace": "oklch",
+          "components": [
+            0.6699,
+            0.235,
+            15.01
+          ]
+        }
+      }
+    },
+    "link": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.716,
+          0.1102,
+          216.85
+        ],
+        "alpha": 1,
+        "hex": "#3db4d0"
+      },
+      "$extensions": {
+        "ca.reverb256.p3": {
+          "colorSpace": "oklch",
+          "components": [
+            0.716,
+            0.149,
+            216.85
+          ]
+        }
+      }
+    },
+    "glow-coral": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.6699,
+          0.1743,
+          15.01
+        ],
+        "alpha": 1,
+        "hex": "#ec5f72"
+      },
+      "$extensions": {
+        "ca.reverb256.p3": {
+          "colorSpace": "oklch",
+          "components": [
+            0.6699,
+            0.235,
+            15.01
+          ]
+        }
+      }
+    },
+    "glow-coral-deep": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.5904,
+          0.1645,
+          15.55
+        ],
+        "alpha": 1,
+        "hex": "#cc4a5c"
+      },
+      "$extensions": {
+        "ca.reverb256.p3": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5904,
+            0.222,
+            15.55
+          ]
+        }
+      }
+    },
+    "glow-violet": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.4681,
+          0.0663,
+          280.28
+        ],
+        "alpha": 1,
+        "hex": "#53567f"
+      },
+      "$extensions": {
+        "ca.reverb256.p3": {
+          "colorSpace": "oklch",
+          "components": [
+            0.4681,
+            0.089,
+            280.28
+          ]
+        }
+      }
+    },
+    "glow-plum": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.3354,
+          0.0604,
+          300.8
+        ],
+        "alpha": 1,
+        "hex": "#3c2f51"
+      },
+      "$extensions": {
+        "ca.reverb256.p3": {
+          "colorSpace": "oklch",
+          "components": [
+            0.3354,
+            0.082,
+            300.8
+          ]
+        }
+      }
+    },
+    "chart-1": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.6699,
+          0.1743,
+          15.01
+        ],
+        "alpha": 1,
+        "hex": "#ec5f72"
+      },
+      "$extensions": {
+        "ca.reverb256.p3": {
+          "colorSpace": "oklch",
+          "components": [
+            0.6699,
+            0.235,
+            15.01
+          ]
+        }
+      }
+    },
+    "chart-2": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.5642,
+          0.1065,
+          242.86
+        ],
+        "alpha": 1,
+        "hex": "#347caf"
+      },
+      "$extensions": {
+        "ca.reverb256.p3": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5642,
+            0.144,
+            242.86
+          ]
+        }
+      }
+    },
+    "chart-3": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.7001,
+          0.0979,
+          314.36
+        ],
+        "alpha": 1,
+        "hex": "#b58cc9"
+      },
+      "$extensions": {
+        "ca.reverb256.p3": {
+          "colorSpace": "oklch",
+          "components": [
+            0.7001,
+            0.132,
+            314.36
+          ]
+        }
+      }
+    },
+    "chart-4": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.699,
+          0.0687,
+          232.58
+        ],
+        "alpha": 1,
+        "hex": "#72a6c2"
+      },
+      "$extensions": {
+        "ca.reverb256.p3": {
+          "colorSpace": "oklch",
+          "components": [
+            0.699,
+            0.093,
+            232.58
+          ]
+        }
+      }
+    },
+    "chart-5": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.5904,
+          0.1645,
+          15.55
+        ],
+        "alpha": 1,
+        "hex": "#cc4a5c"
+      },
+      "$extensions": {
+        "ca.reverb256.p3": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5904,
+            0.222,
+            15.55
+          ]
+        }
+      }
+    }
+  }
+}
