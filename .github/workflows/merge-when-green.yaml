@@ -24,7 +24,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           STATE=$(gh pr view ${{ github.event.pull_request.number }} --json statusCheckRollup --jq '.statusCheckRollup[] | select(.name=="check" or .name=="merge") | .conclusion')
-          echo "$STATE" | grep -q "success" || { echo "CI not green"; exit 1; }
+          echo "$STATE" | grep -qi "success" || { echo "CI not green"; exit 1; }
       - name: Merge PR
         env:
           GH_TOKEN: ${{ github.token }}
