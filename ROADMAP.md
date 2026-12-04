@@ -54,11 +54,17 @@ per-listener shuffle.
 **Goal:** An AI DJ that picks tracks and talks between them — station idents, time checks, weather, track intros —
 using only local models on Reverb hardware.
 
+**5-person cast:**
+* **Reverb** — anchor, station voice, introduces tracks and segments
+* **Null** — gamer/hardware talk, gruff and fast, knows the stack
+* **Fade** — music lore, warm and expressive, track lore and history
+* **Pixel** — OC/mascot segments (cat ears, never human ears), playful high-energy
+* **Proxy** — fleet/infra talk, calm and precise, technical deep-dives
+
 * **LLM:** zephyr 3090 Bonsai2 llama-swap (`<zephyr-ip>:21590`, `bonsai2-27b-pq2`, 24 GiB). Swappable provider
   (Ollama-compatible endpoint) — change from config, no redeploy.
 * **TTS:** Local voice server. Start with Piper + Kokoro (CPU, fast, multilingual). Optional heavy sidecar on
   zephyr for Chatterbox (zero-shot voice cloning) or PocketTTS — loaded only when needed, fall back to Piper.
-* **DJ personas:** Roster of 3–6 voices, each with its own writing style. Guest co-hosts trade scripted banter.
 * **Between-track skills:** Weather, time, station ident — editable `SKILL.md` files, no code, no redeploy.
 * **Mood-aware rotation:** Time of day + weather bias track selection and DJ tone.
 * **Ending-aware transitions:** BPM/key/loudness analysis (SubWave analyzer) sizes crossfades to the material;
@@ -89,11 +95,18 @@ URL speech guard.
 
 ---
 
-## Phase 3.5 — Pretext-Powered Lyrics Visualizer
+## Phase 3.5 — Pretext-Powered Lyrics Visualizer + Lyrics Timer
 
-**Goal:** Fluid, innovative text visuals synced to audio playback using [Pretext](https://github.com/chenglou/pretext) — a DOM-free text layout engine by Cheng Lou (former React core team).
+**Goal:** Fluid text visuals synced to audio playback using [Pretext](https://github.com/chenglou/pretext),
+plus a DistroKid-style hold-to-space lyrics timing tool.
 
-* **Pretext layout engine** — `prepare()` measures glyph widths via Canvas once; `layout()` computes line breaks via pure arithmetic at ~0.001ms per call. Zero DOM reads, zero reflow.
+**Hold-to-space lyrics timer** (`/lyrics-timer?track=<N>`):
+* Shows lyrics one line at a time on screen
+* Press and hold SPACE at the beginning of each line, release at the end
+* Captures start/end timestamps per line, exports JSON
+* Paste exported JSON into `playlist.json` lyrics arrays
+
+**Pretext layout engine** — `prepare()` measures glyph widths via Canvas once; `layout()` computes line breaks via pure arithmetic at ~0.001ms per call. Zero DOM reads, zero reflow.
 * **Live page:** `/lyrics-visualizer?track=<N>` — Canvas-based visualization with fluid sine-wave motion of text lines.
 * **Current line** — highlighted in coral (#f8697b) with glow, larger font, and underline.
 * **Word-level decoration** — pulsing cyan bars under each word of the current line.
@@ -101,6 +114,8 @@ URL speech guard.
 * **Audio sync** — `audio.ontimeupdate` drives the current line index; past lines dim, future lines fade.
 * **Grid background** — subtle cyan grid matching the brand aesthetic.
 * **Linked from** — the main player page ("Fluid lyrics visualizer →").
+
+**Goal:** Scrolling lyrics working for all songs — every track in `playlist.json` has a `lyrics` array (timed or empty, ready to time).
 
 **Reference:** Pretext Editorial Engine (text reflowing around moving obstacles), Sea of Words (words flowing like waves), Typographic ASCII Art (per-glyph measurement).
 
@@ -192,10 +207,18 @@ player skins + themes.
 
 ## Phase 8 — Social Media Syndication
 
-**Goal:** Turn radio segments into social content across Reverb's properties — Threads, X, YouTube, Discord,
-Substack — without bursting or spamming.
+**Goal:** Turn radio segments into social content across Reverb's properties — Threads, X, YouTube, Discord, Haven, Substack — without bursting or spamming.
 
-* **Clip-to-social:** Every rendered audiogram MP4 (Phase 5 clip engine) becomes a social post — YouTube Shorts,
+**Haven integration (primary channel):**
+* Haven is the Discord clone running on Reverb's OCI edge server (`haven.reverb256.dev`) — the primary station channel for listener interaction.
+* `#now-playing` — current track + DJ text + cover art (Haven-internal, no social post)
+* `#on-air` — segment start/end, who's speaking (Haven-internal, no social post)
+* `#ask-on-air` — screened listener questions before air (Haven-internal, no social post)
+* `#clips` — rendered audiogram MP4s → cross-post to social (YouTube Shorts, TikTok, Threads, X)
+* `#essays` — Maplespike essay drops → cross-post to social (Threads, Substack)
+* Only `#clips` and `#essays` cross to social; everything else stays internal.
+
+**Clip-to-social:** Every rendered audiogram MP4 (Phase 5 clip engine) becomes a social post — YouTube Shorts,
   TikTok, Threads, X. The 60-second teaser MP4 is the canonical social cut.
 * **Essay-to-social:** Maplespike essays cross-post to Threads and Substack — one essay, one post, hours apart.
   No reposting the same content multiple times.
