@@ -17,6 +17,17 @@ export const FACEBOOK_URL = "https://www.facebook.com/Reverb256";
 
 export const SUBSTACK_URL = "https://reverb256.substack.com";
 
+// The live station runs on k3s (media-k8s cluster/addons/radio): Icecast on
+// /stream.mp3, with /standby.mp3 as its fallback mount. PUBLIC_* exists so the
+// hostname can move to stream.reverb256.ca at the DNS cutover without touching
+// the component.
+export const STREAM_URL =
+  import.meta.env.PUBLIC_STREAM_URL ?? "https://radio.reverb256.ca/stream.mp3";
+
+export const STREAM_STATUS_URL =
+  import.meta.env.PUBLIC_STREAM_STATUS_URL ??
+  "https://radio.reverb256.ca/status-json.xsl";
+
 // `SITE` is compiled by Astro: `import.meta.env.SITE` is astro.config's `site`
 // and `BASE_URL` is its `base`, so the same module works at the root domain
 // and under a GitHub Pages project path.
