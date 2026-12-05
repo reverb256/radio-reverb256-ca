@@ -8,6 +8,10 @@ name: post-merge-verify
 on:
   push:
     branches: [main]
+  # See pages.yml: GITHUB_TOKEN merges do not emit push events.
+  workflow_run:
+    workflows: ["pages"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -64,44 +68,5 @@ jobs:
             echo "/$PAGE/ ok"
           done
 
-  close-linked-issues:
-    runs-on: ubuntu-latest
-    needs: verify-deploy
-    if: github.event_name == 'push'
-    steps:
-      - uses: actions/github-script@v7
-        with:
-          script: |
-            // Close issues named with a closing keyword in the pushed commit.
-            const { data: commits } = await github.rest.repos.listCommits({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              sha: github.sha,
-              per_page: 1,
-            });
-            if (commits.length === 0) {
-              console.log('No commits found');
-              return;
-            }
-
-            const message = commits[0].commit.message;
-            const refs = new Set();
-            const pattern = /(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/gi;
-            for (const match of message.matchAll(pattern)) {
-              refs.add(parseInt(match[1], 10));
-            }
-
-            for (const issueNum of refs) {
-              try {
-                await github.rest.issues.update({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  issue_number: issueNum,
-                  state: 'closed',
-                  state_reason: 'completed',
-                });
-                console.log(`Closed issue #${issueNum} via ${commits[0].sha.substring(0, 7)}`);
-              } catch (e) {
-                console.log(`Could not close issue #${issueNum}: ${e.message}`);
-              }
-            }
+  # Closing issues lives in merge-when-green, which is the only workflow that
+  # always runs at merge time and knows the PR body. It is not duplicated here.

@@ -8,6 +8,13 @@ name: pages
 on:
   push:
     branches: [main]
+  # Merges made by merge-when-green use GITHUB_TOKEN, and GitHub suppresses
+  # workflow runs for events that token creates — so the push above never
+  # fires for a normal merge. workflow_run is the supported way to react to
+  # the merge workflow finishing.
+  workflow_run:
+    workflows: ["merge-when-green"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +31,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # A workflow_run checks out the triggering run's head (pre-merge),
+          # so ask for main explicitly in that case.
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
 
       - uses: actions/setup-node@v4
         with:
