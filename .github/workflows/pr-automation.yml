@@ -1,0 +1,118 @@
+name: pr-automation
+
+# Links a PR to the issues it says it closes, and closes them when it merges.
+#
+# History (2026-12-05):
+# - The `auto-ready-to-merge` job added `ready-to-merge` to any PR whose legacy
+#   commit status was green. That bypassed review entirely and, because this
+#   repo's checks are check-runs rather than commit statuses, it mostly did
+#   nothing. Removed: the label is a review decision, not a CI outcome.
+# - `link-pr-to-issue` commented on every `#N` mentioned in a PR body, then did
+#   it again on every synchronize/label event. One PR left nine identical
+#   comments on issue #6. It now only links issues in a closing keyword phrase
+#   ("Closes #12", "Fixes #13") and never posts twice for the same pair.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: pr-automation-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  link-pr-to-issue:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' && (github.event.action == 'opened' || github.event.action == 'synchronize' || github.event.action == 'reopened')
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (!pr) {
+              console.log('No pull_request in event payload, skipping');
+              return;
+            }
+
+            const body = pr.body || '';
+            const refs = new Set();
+            const pattern = /(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/gi;
+            for (const match of body.matchAll(pattern)) {
+              refs.add(parseInt(match[1], 10));
+            }
+
+            for (const issueNum of refs) {
+              if (issueNum === pr.number) continue;
+              try {
+                await github.rest.issues.get({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNum,
+                });
+              } catch (e) {
+                console.log(`Issue #${issueNum} not found, skipping link`);
+                continue;
+              }
+
+              const marker = `<!-- pr-link:${pr.number}:${issueNum} -->`;
+              const { data: comments } = await github.rest.issues.listComments({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNum,
+                per_page: 100,
+              });
+              if (comments.some((comment) => (comment.body || '').includes(marker))) {
+                console.log(`PR #${pr.number} already linked to issue #${issueNum}`);
+                continue;
+              }
+
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNum,
+                body: `${marker}\n🔗 **PR #${pr.number}** closes this issue: ${pr.title}\n${pr.html_url}`,
+              });
+              console.log(`PR #${pr.number} linked to issue #${issueNum}`);
+            }
+
+  close-issues-on-merge:
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.merged == true
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (!pr) {
+              console.log('No pull_request in event payload, skipping');
+              return;
+            }
+
+            const body = pr.body || '';
+            const refs = new Set();
+            const pattern = /(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/gi;
+            for (const match of body.matchAll(pattern)) {
+              refs.add(parseInt(match[1], 10));
+            }
+
+            for (const issueNum of refs) {
+              if (issueNum === pr.number) continue;
+              try {
+                await github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNum,
+                  state: 'closed',
+                  state_reason: 'completed',
+                });
+                console.log(`Closed issue #${issueNum} via PR #${pr.number}`);
+              } catch (e) {
+                console.log(`Could not close issue #${issueNum}: ${e.message}`);
+              }
+            }

@@ -1,0 +1,100 @@
+name: post-merge-verify
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify radio.reverb256.ca is reachable
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://radio.reverb256.ca/ || echo "000")
+          echo "radio.reverb256.ca HTTP status: $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "ERROR: radio.reverb256.ca returned $STATUS, expected 200"
+            exit 1
+          fi
+      - name: Verify playlist.json is reachable
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://radio.reverb256.ca/playlist.json || echo "000")
+          echo "playlist.json HTTP status: $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "ERROR: playlist.json returned $STATUS, expected 200"
+            exit 1
+          fi
+      - name: Verify audio sources return 206
+        run: |
+          # Check the first three audio sources from the playlist. The JSON
+          # field is `src` (it used to be read as `audio`, which matched no
+          # track and made this loop pass without checking anything).
+          FAIL=0
+          for URL in $(python3 -c "import json; data=json.load(open('public/playlist.json')); [print(t['src']) for t in data.get('tracks',[])[:3] if t.get('src')]"); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" -r 0-0 "$URL" || echo "000")
+            echo "$URL -> $STATUS"
+            if [ "$STATUS" != "206" ]; then
+              echo "ERROR: $URL returned $STATUS, expected 206"
+              FAIL=1
+            fi
+          done
+          if [ "$FAIL" -ne 0 ]; then exit 1; fi
+      - name: Verify Cloudflare Pages deployment
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://radio-3qt.pages.dev/ || echo "000")
+          echo "Cloudflare Pages radio-3qt.pages.dev HTTP status: $STATUS"
+          # Pages may return 404 if not deployed yet - warn but don't fail
+          if [ "$STATUS" = "000" ]; then
+            echo "WARNING: Cloudflare Pages not reachable"
+          fi
+
+  close-linked-issues:
+    runs-on: ubuntu-latest
+    needs: verify-deploy
+    if: github.event_name == 'push'
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            // Get the commit that triggered this push and find linked issues
+            const { data: commits } = await github.rest.repos.listCommits({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: github.sha,
+              per_page: 1
+            });
+
+            if (commits.length === 0) {
+              console.log('No commits found');
+              return;
+            }
+
+            const commit = commits[0];
+            const message = commit.commit.message;
+            console.log(`Commit message: ${message}`);
+
+            // Find issue references in commit message (closes #123, fixes #456, etc.)
+            const issueRefs = message.match(/(?:close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved)\s+#(\d+)/gi);
+            if (issueRefs) {
+              for (const ref of issueRefs) {
+                const match = ref.match(/#(\d+)/);
+                if (match) {
+                  const issueNum = parseInt(match[1]);
+                  try {
+                    await github.rest.issues.update({
+                      owner: context.repo.owner,
+                      repo: context.repo.repo,
+                      issue_number: issueNum,
+                      state: 'closed',
+                      state_reason: 'completed'
+                    });
+                    console.log(`Closed issue #${issueNum} via commit ${commit.sha.substring(0,7)}`);
+                  } catch (e) {
+                    console.log(`Could not close issue #${issueNum}: ${e.message}`);
+                  }
+                }
+              }
+            }
