@@ -15,7 +15,8 @@ name: pr-automation
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    # `closed` is required: close-issues-on-merge only ever runs on that event.
+    types: [opened, synchronize, reopened, labeled, unlabeled, closed]
 
 permissions:
   contents: write
