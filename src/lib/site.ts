@@ -43,7 +43,7 @@ export const SITE = {
       "https://reverb256.dev",
     ],
   },
-  ogImage: `${BASE_URL}og/site.svg`,
+  ogImage: `${BASE_URL}og/site.jpg`,
   ogImageWidth: 1200,
   ogImageHeight: 630,
   icon: `${BASE_URL}favicon.svg`,
