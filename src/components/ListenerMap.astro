@@ -1,0 +1,124 @@
+---
+import { STREAM_STATUS_URL } from "../lib/site";
+
+// ListenerMap.astro — anonymous listener location surface, command-center style.
+// No IPs, no identities, no accounts: only coarse region dots when a real
+// anonymous geo feed exists. Until then it shows an honest empty state.
+---
+<section class="listener-map" aria-labelledby="listener-map-title" data-listener-map data-status-url={STREAM_STATUS_URL}>
+  <header class="listener-map__head">
+    <div>
+      <p class="listener-map__kicker">Listeners</p>
+      <h3 id="listener-map-title" class="listener-map__title">On air right now</h3>
+    </div>
+    <p class="listener-map__count"><span id="listener-count">—</span> <span class="listener-map__count-label">listening</span></p>
+  </header>
+  <svg
+    class="listener-map__svg"
+    viewBox="0 0 320 160"
+    role="img"
+    aria-label="World map for anonymous listener locations"
+  >
+    <rect x="0" y="0" width="320" height="160" rx="8" fill="transparent" />
+    <!-- Simplified land hints, decorative only -->
+    <path d="M35 55 L75 45 L110 55 L130 48 L150 58 L130 78 L95 85 L60 78 Z" fill="currentColor" opacity="0.07" />
+    <path d="M145 45 L185 40 L220 48 L235 70 L210 95 L175 100 L150 82 L145 60 Z" fill="currentColor" opacity="0.07" />
+    <path d="M225 42 L275 45 L295 62 L280 90 L245 95 L225 75 Z" fill="currentColor" opacity="0.07" />
+    <path d="M75 95 L110 95 L125 125 L100 140 L75 125 Z" fill="currentColor" opacity="0.07" />
+    <path d="M245 105 L275 105 L285 130 L260 140 L240 125 Z" fill="currentColor" opacity="0.07" />
+    <g id="listener-dots"></g>
+  </svg>
+  <p class="listener-map__note" id="listener-map-note">
+    Anonymous regions only. No IPs, no accounts, no tracking. Location feed pending.
+  </p>
+</section>
+
+<script>
+  const root = document.querySelector('[data-listener-map]');
+  const statusUrl = root?.getAttribute('data-status-url');
+  const countEl = document.getElementById('listener-count');
+  const dotsEl = document.getElementById('listener-dots');
+  const noteEl = document.getElementById('listener-map-note');
+
+  async function refresh() {
+    if (!statusUrl) return;
+    try {
+      const res = await fetch(statusUrl, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const source = data?.icestats?.source;
+      const sources = Array.isArray(source) ? source : source ? [source] : [];
+      const stream = sources.find((s) => String(s.listenurl || '').includes('/stream.mp3')) || sources[0];
+      const listeners = typeof stream?.listeners === 'number' ? stream.listeners : null;
+      if (countEl && listeners !== null) countEl.textContent = String(listeners);
+      // Real anonymous geo dots require a controller-provided /api/listeners/geo endpoint.
+      // Do not render fake locations.
+      if (dotsEl) dotsEl.innerHTML = '';
+      if (noteEl) noteEl.textContent = listeners !== null
+        ? 'Anonymous regions only. No IPs, no accounts, no tracking. Location feed pending.'
+        : 'Anonymous regions only. No IPs, no accounts, no tracking.';
+    } catch {
+      // leave the honest empty state
+    }
+  }
+  refresh();
+  setInterval(refresh, 15000);
+</script>
+
+<style>
+  .listener-map {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--card) 28%, transparent);
+    min-height: 0;
+  }
+
+  .listener-map__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .listener-map__kicker {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .listener-map__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    text-transform: uppercase;
+    color: var(--foreground);
+  }
+
+  .listener-map__count {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    color: var(--foreground);
+  }
+  .listener-map__count-label { color: var(--muted-foreground); }
+
+  .listener-map__svg {
+    width: 100%;
+    height: auto;
+    color: var(--muted-foreground);
+  }
+
+  .listener-map__note {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    color: var(--muted-foreground);
+  }
+</style>
