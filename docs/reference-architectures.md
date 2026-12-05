@@ -149,8 +149,12 @@ volumes; no database.
 
 ## Mapping onto maplespike
 
-Single-node k3s (`nexus`), ArgoCD from `media-k8s`, Cloudflare tunnel, no
-docker-compose. The minimum station is four workloads in namespace `radio`:
+Two hosts by role:
+
+- **Frontend** — static, on GitHub Pages (`https://reverb256.github.io/radio-reverb256-ca/`). This repo is the only source. Cloudflare Pages is retired.
+- **Live infrastructure** — single-node k3s (`maplespike`, node `nexus`), ArgoCD from `media-k8s`. **All locally hosted infrastructure runs on k3s — no VM, LXC or compose host.** NIX/FM's Studio VM / Broadcast Edge split is reproduced as separate workloads and services in-cluster, not as separate machines.
+
+The minimum station is four workloads in namespace `radio`:
 
 | Workload | Notes |
 |---|---|

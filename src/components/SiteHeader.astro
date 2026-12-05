@@ -5,27 +5,29 @@ interface Props {
 }
 
 const { path } = Astro.props;
+const BASE = import.meta.env.BASE_URL;
 
 // Every destination stays in the dock at every width. Phones keep ONE row by
 // scrolling the pill strip sideways with edge fades — never wrap, never hide
 // links behind a hamburger, drawer, flyout or "More" disclosure. Scrolled, the
 // dock folds into a small notch; hover or keyboard focus re-expands it.
+// Only pages that exist in this site are internal. The blog routes this dock
+// used to point at (/writing/, /series/, /music/, /map/, /search/, /about/)
+// are not built here and 404; they are linked out to reverb256.ca instead.
 const nav = [
-  { href: "/writing/", label: "Writing" },
-  { href: "/series/", label: "Series" },
-  { href: "/music/", label: "Music" },
-  { href: "/map/", label: "Map" },
-  { href: "/search/", label: "Search" },
-  { href: "/now/", label: "Now" },
-  { href: "/about/", label: "About" },
+  { href: BASE, label: "Radio" },
+  { href: `${BASE}lyrics-timer/`, label: "Lyrics Timer" },
+  { href: `${BASE}lyrics-visualizer/`, label: "Visualizer" },
+  { href: "https://reverb256.ca/music/", label: "Music ↗" },
+  { href: "https://reverb256.ca/writing/", label: "Writing ↗" },
   { href: "https://reverb256.dev", label: "Work ↗" },
 ];
 
 const isCurrent = (href: string) =>
   href.startsWith("http")
     ? false
-    : href === "/"
-      ? path === "/"
+    : href === BASE
+      ? path === BASE
       : path.startsWith(href);
 
 // The collapsed notch names the section the reader is in, so the pill still
@@ -36,7 +38,7 @@ const currentLabel = nav.find((item) => isCurrent(item.href))?.label ?? "Home";
 <header id="site-header" class="site-header" data-site-header>
   <div class="site-dock backdrop-blur-[14px] backdrop-saturate-[140%]" data-site-dock>
     {/* Visible wordmark is the accessible name (WCAG 2.5.3). Brand is R256:// only. */}
-    <a href="/" class="site-dock__wordmark">
+    <a href={BASE} class="site-dock__wordmark">
       <span class="site-dock__brand">R256</span><span class="site-dock__sep">://</span>
     </a>
 

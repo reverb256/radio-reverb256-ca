@@ -1,55 +1,68 @@
 name: post-merge-verify
 
+# Checks the deployed frontend after a merge. The previous version checked
+# radio.reverb256.ca, which was a different site (a media-k8s ConfigMap) and
+# returned 200 for every path, so it could never fail. This one checks the
+# GitHub Pages deployment and asserts on content, not just status.
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
 
 jobs:
   verify-deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - name: Verify radio.reverb256.ca is reachable
+      - name: Wait for the Pages deployment to serve
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://radio.reverb256.ca/ || echo "000")
-          echo "radio.reverb256.ca HTTP status: $STATUS"
-          if [ "$STATUS" != "200" ]; then
-            echo "ERROR: radio.reverb256.ca returned $STATUS, expected 200"
-            exit 1
-          fi
-      - name: Verify playlist.json is reachable
-        run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://radio.reverb256.ca/playlist.json || echo "000")
-          echo "playlist.json HTTP status: $STATUS"
-          if [ "$STATUS" != "200" ]; then
-            echo "ERROR: playlist.json returned $STATUS, expected 200"
-            exit 1
-          fi
-      - name: Verify audio sources return 206
-        run: |
-          # Check the first three audio sources from the playlist. The JSON
-          # field is `src` (it used to be read as `audio`, which matched no
-          # track and made this loop pass without checking anything).
-          FAIL=0
-          for URL in $(python3 -c "import json; data=json.load(open('public/playlist.json')); [print(t['src']) for t in data.get('tracks',[])[:3] if t.get('src')]"); do
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" -r 0-0 "$URL" || echo "000")
-            echo "$URL -> $STATUS"
-            if [ "$STATUS" != "206" ]; then
-              echo "ERROR: $URL returned $STATUS, expected 206"
-              FAIL=1
-            fi
+          BASE="https://reverb256.github.io/radio-reverb256-ca"
+          for i in $(seq 1 20); do
+            STATUS=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "$BASE/" || echo "000")
+            echo "attempt $i: $BASE/ -> $STATUS"
+            [ "$STATUS" = "200" ] && exit 0
+            sleep 15
           done
-          if [ "$FAIL" -ne 0 ]; then exit 1; fi
-      - name: Verify Cloudflare Pages deployment
+          echo "ERROR: the Pages site did not return 200 within 5 minutes"
+          exit 1
+
+      - name: Home page is the radio, not a fallback
         run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://radio-3qt.pages.dev/ || echo "000")
-          echo "Cloudflare Pages radio-3qt.pages.dev HTTP status: $STATUS"
-          # Pages may return 404 if not deployed yet - warn but don't fail
-          if [ "$STATUS" = "000" ]; then
-            echo "WARNING: Cloudflare Pages not reachable"
-          fi
+          BASE="https://reverb256.github.io/radio-reverb256-ca"
+          BODY=$(curl -sS --max-time 20 "$BASE/")
+          echo "$BODY" | grep -q "Reverb256" || { echo "ERROR: home page missing title"; exit 1; }
+          echo "$BODY" | grep -qi "playlist" || { echo "ERROR: home page has no player"; exit 1; }
+
+      - name: Playlist is served and complete
+        run: |
+          BASE="https://reverb256.github.io/radio-reverb256-ca"
+          curl -sS --max-time 20 "$BASE/playlist.json" -o /tmp/playlist.json
+          python3 - <<'PY'
+          import json
+          data = json.load(open("/tmp/playlist.json"))
+          tracks = data.get("tracks", data)
+          assert len(tracks) == 20, f"expected 20 tracks, found {len(tracks)}"
+          missing = [t["title"] for t in tracks if not t.get("src")]
+          assert not missing, f"tracks without src: {missing}"
+          print(f"playlist ok: {len(tracks)} tracks")
+          PY
+
+      - name: Lyrics pages are real pages, not the index
+        run: |
+          BASE="https://reverb256.github.io/radio-reverb256-ca"
+          for PAGE in lyrics-timer lyrics-visualizer; do
+            BODY=$(curl -sS --max-time 20 "$BASE/$PAGE/")
+            echo "$BODY" | grep -q '<title>Radio · Reverb256</title>' && {
+              echo "ERROR: /$PAGE/ served the index page"; exit 1; }
+            echo "$BODY" | grep -qi "lyrics" || {
+              echo "ERROR: /$PAGE/ has no lyrics content"; exit 1; }
+            echo "/$PAGE/ ok"
+          done
 
   close-linked-issues:
     runs-on: ubuntu-latest
@@ -59,42 +72,36 @@ jobs:
       - uses: actions/github-script@v7
         with:
           script: |
-            // Get the commit that triggered this push and find linked issues
+            // Close issues named with a closing keyword in the pushed commit.
             const { data: commits } = await github.rest.repos.listCommits({
               owner: context.repo.owner,
               repo: context.repo.repo,
               sha: github.sha,
-              per_page: 1
+              per_page: 1,
             });
-
             if (commits.length === 0) {
               console.log('No commits found');
               return;
             }
 
-            const commit = commits[0];
-            const message = commit.commit.message;
-            console.log(`Commit message: ${message}`);
+            const message = commits[0].commit.message;
+            const refs = new Set();
+            const pattern = /(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/gi;
+            for (const match of message.matchAll(pattern)) {
+              refs.add(parseInt(match[1], 10));
+            }
 
-            // Find issue references in commit message (closes #123, fixes #456, etc.)
-            const issueRefs = message.match(/(?:close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved)\s+#(\d+)/gi);
-            if (issueRefs) {
-              for (const ref of issueRefs) {
-                const match = ref.match(/#(\d+)/);
-                if (match) {
-                  const issueNum = parseInt(match[1]);
-                  try {
-                    await github.rest.issues.update({
-                      owner: context.repo.owner,
-                      repo: context.repo.repo,
-                      issue_number: issueNum,
-                      state: 'closed',
-                      state_reason: 'completed'
-                    });
-                    console.log(`Closed issue #${issueNum} via commit ${commit.sha.substring(0,7)}`);
-                  } catch (e) {
-                    console.log(`Could not close issue #${issueNum}: ${e.message}`);
-                  }
-                }
+            for (const issueNum of refs) {
+              try {
+                await github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issueNum,
+                  state: 'closed',
+                  state_reason: 'completed',
+                });
+                console.log(`Closed issue #${issueNum} via ${commits[0].sha.substring(0, 7)}`);
+              } catch (e) {
+                console.log(`Could not close issue #${issueNum}: ${e.message}`);
               }
             }

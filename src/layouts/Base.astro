@@ -99,10 +99,12 @@ const websiteSchema = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Base path for inline scripts, which are not rewritten by the bundler. */}
+    <meta name="r256-base" content={import.meta.env.BASE_URL} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="describedby" href="/llms.txt" />
+    <link rel="describedby" href={`${import.meta.env.BASE_URL}llms.txt`} />
     {markdown && (
       <link rel="alternate" type="text/markdown" href={markdown} title="Markdown version" />
     )}
@@ -138,7 +140,6 @@ const websiteSchema = {
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <link rel="alternate" type="application/rss+xml" title={`${SITE.title} — Radio`} href="/rss.xml" />
     <link rel="me" href="https://reverb256.dev" />
     <link rel="me" href={SUBSTACK_URL} />
     <link rel="me" href="https://github.com/reverb256" />
@@ -146,9 +147,9 @@ const websiteSchema = {
     <link rel="me" href={FACEBOOK_URL} />
     <link rel="icon" href={SITE.icon} type="image/svg+xml" />
     <link rel="icon" href={SITE.icon32} type="image/svg+xml" sizes="32x32" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.ico`} sizes="any" />
     <link rel="apple-touch-icon" href={SITE.appleTouchIcon} sizes="180x180" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="manifest" href={`${import.meta.env.BASE_URL}site.webmanifest`} />
     <script type="application/ld+json" id="organization-schema" set:html={JSON.stringify(orgSchema)} />
     <script type="application/ld+json" id="website-schema" set:html={JSON.stringify(websiteSchema)} />
     {blocks.map((block) => (
