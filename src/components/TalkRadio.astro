@@ -6,17 +6,9 @@ import { talkShows } from "../data/station";
   <header class="talk-head">
     <p class="talk-kicker">01 / Talk Radio</p>
     <h2 id="talk-radio-title" class="talk-title">A voice, an idea, a source.</h2>
-    <p class="talk-lead">
-      Essays, build logs, source checks and listener signals. The talk block is
-      where the catalogue explains itself.
-    </p>
     <p class="talk-hosts">
       <span class="talk-hosts__label">Hosts</span>
-      Reverb256 (human) · Null · Fade · Pixel · Proxy · Lore
-    </p>
-    <p class="talk-note">
-      First season in production. The links below are the source material, not
-      episode pages.
+      Reverb256 · Null · Fade · Pixel · Proxy · Lore
     </p>
   </header>
 
@@ -77,9 +69,9 @@ import { talkShows } from "../data/station";
   }
 
   .talk-title {
-    margin: 0.35rem 0 0.6rem;
+    margin: 0.2rem 0 0.3rem;
     font-family: var(--font-display);
-    font-size: var(--text-display);
+    font-size: var(--text-title);
     line-height: 1;
     letter-spacing: 0.01em;
     text-transform: uppercase;
@@ -117,16 +109,16 @@ import { talkShows } from "../data/station";
 
   .talk-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: 0.65rem;
-    margin-top: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.75rem;
   }
 
   .talk-card {
     display: flex;
     flex-direction: column;
-    gap: 0.45rem;
-    padding: 1rem;
+    gap: 0.3rem;
+    padding: 0.6rem;
     border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
     border-radius: 0.75rem;
     background: color-mix(in oklab, var(--card) 28%, transparent);

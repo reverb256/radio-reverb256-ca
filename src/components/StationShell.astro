@@ -8,43 +8,68 @@ import ListenerMap from "./ListenerMap.astro";
 import { tracks } from "../data/tracks";
 ---
 
-<div class="station-shell" data-station-shell>
-  <StationNav />
+<div class="cc" data-station-shell>
+  <!-- Top bar -->
+  <header class="cc__topbar">
+    <div class="cc__brand">
+      <span class="cc__brand-mark">RVB/NET</span>
+      <span class="cc__brand-tag">command center</span>
+    </div>
+    <StationNav />
+    <div class="cc__status" aria-label="Station status">
+      <span class="cc__live-dot" aria-hidden="true"></span>
+      <span class="cc__live-label">ON AIR</span>
+      <span class="cc__live-meta">radio.reverb256.ca</span>
+    </div>
+  </header>
 
-  <RadioPlayer first={tracks[0] ?? null} />
+  <!-- Command grid: fits in remaining viewport -->
+  <div class="cc__grid">
+    <!-- Left: player + listener map -->
+    <div class="cc__col cc__col--left">
+      <div class="cc__panel cc__panel--player">
+        <RadioPlayer first={tracks[0] ?? null} />
+      </div>
+      <div class="cc__panel cc__panel--map">
+        <ListenerMap />
+      </div>
+    </div>
 
-  <div class="station-panels">
-    <section
-      id="talk-radio"
-      class="station-panel"
-      data-station-panel="talk-radio"
-      aria-labelledby="talk-radio-title"
-      hidden
-    >
-      <TalkRadio />
-    </section>
+    <!-- Center: rotation / queue -->
+    <div class="cc__col cc__col--mid">
+      <div class="cc__panel cc__panel--rotation">
+        <RotationList />
+      </div>
+    </div>
 
-    <section
-      id="music"
-      class="station-panel"
-      data-station-panel="music"
-      aria-labelledby="music-title"
-    >
-      <header class="music-head">
-        <p class="music-kicker">02 / Music</p>
-        <h2 id="music-title" class="music-title">
-          The catalogue is the format.
-        </h2>
-        <p class="music-lead">
-          Vega works from the live library: album sides, deep cuts, and the
-          records between them. No shuffle.
-        </p>
-      </header>
+    <!-- Right: section content (Talk Radio / Music) -->
+    <div class="cc__col cc__col--right">
+      <section
+        id="talk-radio"
+        class="cc__section"
+        data-station-panel="talk-radio"
+        aria-labelledby="talk-radio-title"
+        hidden
+      >
+        <TalkRadio />
+      </section>
 
-      <RotationList />
-      <VegaPanel />
-      <ListenerMap />
-    </section>
+      <section
+        id="music"
+        class="cc__section"
+        data-station-panel="music"
+        aria-labelledby="music-title"
+      >
+        <header class="cc__section-head">
+          <p class="cc__kicker">02 / Music</p>
+          <h2 id="music-title" class="cc__title">Vega selects.</h2>
+          <p class="cc__sub">The catalogue is the format. No shuffle, no borrowed hits.</p>
+        </header>
+        <div class="cc__section-body">
+          <VegaPanel />
+        </div>
+      </section>
+    </div>
   </div>
 </div>
 
@@ -57,63 +82,286 @@ import { tracks } from "../data/tracks";
 </noscript>
 
 <style>
-  .station-shell {
-    margin-top: 1.25rem;
+  .cc {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    background: var(--background);
+  }
+
+  /* Top bar */
+  .cc__topbar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+    background: color-mix(in oklab, var(--card) 18%, transparent);
+    min-height: 0;
+  }
+
+  .cc__brand {
     display: flex;
-    flex-direction: column;
-    flex: 1 1 auto;
+    align-items: baseline;
+    gap: 0.5rem;
+    white-space: nowrap;
+  }
+
+  .cc__brand-mark {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--foreground);
+    letter-spacing: 0.02em;
+  }
+
+  .cc__brand-tag {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    color: var(--muted-foreground);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .cc__status {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    justify-self: end;
+    white-space: nowrap;
+  }
+
+  .cc__live-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #e05a47;
+    box-shadow: 0 0 0.5rem color-mix(in oklab, #e05a47 60%, transparent);
+    animation: cc-pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes cc-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  .cc__live-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.1em;
+    color: #e05a47;
+  }
+
+  .cc__live-meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    color: var(--muted-foreground);
+  }
+
+  /* Top-bar nav compaction */
+  .cc__topbar :global(.station-nav) {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    justify-content: center;
+  }
+
+  .cc__topbar :global(.station-nav__link) {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.85rem;
+  }
+
+  .cc__topbar :global(.station-nav__note) {
+    display: none;
+  }
+
+  .cc__topbar :global(.station-nav__top) {
+    display: contents;
+  }
+
+  .cc__topbar :global(.station-nav__arrow) {
+    display: none;
+  }
+
+  .cc__topbar :global(.station-nav__label) {
+    font-size: 0.95rem;
+  }
+
+  /* Main grid */
+  .cc__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 0.75rem;
+    padding: 0.75rem;
     min-height: 0;
     overflow: hidden;
   }
 
-  .station-panels {
-    margin-top: 1.25rem;
+  .cc__col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .cc__panel {
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid color-mix(in oklab, var(--border) 55%, transparent);
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--card) 20%, transparent);
+    padding: 0.75rem;
+  }
+
+  .cc__panel--player {
+    flex: 1 1 auto;
+  }
+
+  .cc__panel--map {
+    flex: 0 0 auto;
+    overflow: hidden;
+  }
+
+  .cc__panel--rotation {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cc__section {
+    display: flex;
+    flex-direction: column;
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
+    border: 1px solid color-mix(in oklab, var(--border) 55%, transparent);
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--card) 20%, transparent);
+    padding: 0.75rem;
   }
 
-  .station-panel {
-    scroll-margin-top: 6rem;
-  }
-
-  .station-panel[hidden] {
+  .cc__section[hidden] {
     display: none;
   }
 
-  section[data-station-panel="music"] {
-    display: grid;
-    gap: 1.25rem;
+  .cc__section-head {
+    flex-shrink: 0;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--border) 45%, transparent);
   }
 
-  .music-head {
-    max-width: 68ch;
-  }
-
-  .music-kicker {
+  .cc__kicker {
     margin: 0;
     font-family: var(--font-mono);
     font-size: var(--text-micro);
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: oklch(0.716 0.1102 216.85);
+    color: var(--primary);
   }
 
-  .music-title {
-    margin: 0.35rem 0 0.6rem;
+  .cc__title {
+    margin: 0.2rem 0 0;
     font-family: var(--font-display);
-    font-size: var(--text-display);
-    line-height: 1;
-    letter-spacing: 0.01em;
+    font-size: var(--text-title);
+    line-height: 1.05;
     text-transform: uppercase;
     color: var(--foreground);
   }
 
-  .music-lead {
-    margin: 0;
-    font-size: var(--text-lead);
-    line-height: 1.6;
+  .cc__sub {
+    margin: 0.3rem 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
     color: var(--muted-foreground);
+  }
+
+  .cc__section-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* Make embedded components fit the command center */
+  .cc__panel--player :global(#player) {
+    margin-top: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .cc__panel--player :global(#player::before) {
+    display: none;
+  }
+
+  .cc__panel--player :global(#np-title) {
+    font-size: 1.25rem;
+  }
+
+  .cc__section :global(.vega-panel) {
+    margin-top: 0;
+    padding: 0.75rem;
+  }
+
+  .cc__section :global(.talk-grid) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .cc__section :global(.signal-cta) {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  /* Responsive: stack on small screens (still no page scroll on tall-enough viewports, but allow scroll on mobile) */
+  @media (max-width: 1100px) {
+    .cc__grid {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto 1fr;
+    }
+    .cc__col--right {
+      grid-column: 1 / -1;
+      min-height: 0;
+    }
+  }
+
+  @media (max-width: 800px) {
+    .cc {
+      height: auto;
+      min-height: 100%;
+      overflow: visible;
+    }
+    .cc__topbar {
+      grid-template-columns: 1fr;
+      justify-items: start;
+    }
+    .cc__status {
+      justify-self: start;
+    }
+    .cc__grid {
+      grid-template-columns: 1fr;
+      overflow: visible;
+    }
+    .cc__col {
+      overflow: visible;
+    }
+    .cc__panel,
+    .cc__section {
+      overflow: visible;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cc__live-dot {
+      animation: none;
+    }
   }
 </style>
 
@@ -160,20 +408,12 @@ import { tracks } from "../data/tracks";
 
         event.preventDefault();
         show(id, true);
-        document
-          .getElementById(id)
-          ?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
 
     const initial = location.hash.replace("#", "");
     if (initial === "talk-radio" || initial === "music") {
       show(initial, false);
-      requestAnimationFrame(() => {
-        document
-          .getElementById(initial)
-          ?.scrollIntoView({ behavior: "auto", block: "start" });
-      });
     }
   }
 </script>

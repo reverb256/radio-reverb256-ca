@@ -165,7 +165,7 @@ const websiteSchema = {
 
     {!bare && <SiteHeader path={Astro.url.pathname} />}
 
-    <main id="main" class="mx-auto w-full max-w-6xl px-[clamp(1rem,2.5vw,1.75rem)] pb-[clamp(3rem,6vh,5rem)]" data-pagefind-ignore={searchable ? undefined : ""} data-wide={wide ? "true" : undefined}>
+    <main id="main" class="mx-auto w-full max-w-6xl px-[clamp(1rem,2.5vw,1.75rem)] pb-[clamp(3rem,6vh,5rem)]" data-pagefind-ignore={searchable ? undefined : ""} data-wide={wide ? "true" : undefined} data-dashboard={dashboard ? "true" : undefined}>
       <slot />
     </main>
 
