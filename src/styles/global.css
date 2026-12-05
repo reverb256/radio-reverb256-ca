@@ -382,6 +382,11 @@ body[data-dashboard="true"] {
   overflow: hidden;
 }
 
+body[data-dashboard="true"] {
+  display: flex;
+  flex-direction: column;
+}
+
 main[data-dashboard="true"] {
   display: flex;
   flex-direction: column;
