@@ -1,0 +1,169 @@
+---
+import RadioPlayer from "./RadioPlayer.astro";
+import RotationList from "./RotationList.astro";
+import StationNav from "./StationNav.astro";
+import TalkRadio from "./TalkRadio.astro";
+import VegaPanel from "./VegaPanel.astro";
+import { tracks } from "../data/tracks";
+---
+
+<div class="station-shell" data-station-shell>
+  <StationNav />
+
+  <RadioPlayer first={tracks[0] ?? null} />
+
+  <div class="station-panels">
+    <section
+      id="talk-radio"
+      class="station-panel"
+      data-station-panel="talk-radio"
+      aria-labelledby="talk-radio-title"
+      hidden
+    >
+      <TalkRadio />
+    </section>
+
+    <section
+      id="music"
+      class="station-panel"
+      data-station-panel="music"
+      aria-labelledby="music-title"
+    >
+      <header class="music-head">
+        <p class="music-kicker">02 / Music</p>
+        <h2 id="music-title" class="music-title">
+          The catalogue is the format.
+        </h2>
+        <p class="music-lead">
+          Vega works from the live library: album sides, deep cuts, and the
+          records between them. No shuffle.
+        </p>
+      </header>
+
+      <RotationList />
+      <VegaPanel />
+    </section>
+  </div>
+</div>
+
+<noscript>
+  <style is:inline>
+    [data-station-panel][hidden] {
+      display: block !important;
+    }
+  </style>
+</noscript>
+
+<style>
+  .station-shell {
+    margin-top: 1.25rem;
+  }
+
+  .station-panels {
+    margin-top: 1.25rem;
+  }
+
+  .station-panel {
+    scroll-margin-top: 6rem;
+  }
+
+  .station-panel[hidden] {
+    display: none;
+  }
+
+  section[data-station-panel="music"] {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .music-head {
+    max-width: 68ch;
+  }
+
+  .music-kicker {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: oklch(0.716 0.1102 216.85);
+  }
+
+  .music-title {
+    margin: 0.35rem 0 0.6rem;
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--foreground);
+  }
+
+  .music-lead {
+    margin: 0;
+    font-size: var(--text-lead);
+    line-height: 1.6;
+    color: var(--muted-foreground);
+  }
+</style>
+
+<script>
+  const shell = document.querySelector("[data-station-shell]");
+
+  if (shell) {
+    const links = Array.from(
+      shell.querySelectorAll<HTMLElement>("[data-section-link]")
+    );
+    const panels = Array.from(
+      shell.querySelectorAll<HTMLElement>("[data-station-panel]")
+    );
+    const ids = new Set(
+      panels
+        .map((panel) => panel.dataset.stationPanel)
+        .filter((id): id is string => Boolean(id))
+    );
+
+    const show = (id: string, updateHash: boolean) => {
+      if (!ids.has(id)) return;
+
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.stationPanel !== id;
+      });
+
+      links.forEach((link) => {
+        if (link.dataset.sectionLink === id) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+
+      if (updateHash) {
+        history.replaceState(null, "", `#${id}`);
+      }
+    };
+
+    links.forEach((link) => {
+      link.addEventListener("click", (event) => {
+        const id = link.dataset.sectionLink;
+        if (!id) return;
+
+        event.preventDefault();
+        show(id, true);
+        document
+          .getElementById(id)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    const initial = location.hash.replace("#", "");
+    if (initial === "talk-radio" || initial === "music") {
+      show(initial, false);
+      requestAnimationFrame(() => {
+        document
+          .getElementById(initial)
+          ?.scrollIntoView({ behavior: "auto", block: "start" });
+      });
+    }
+  }
+</script>

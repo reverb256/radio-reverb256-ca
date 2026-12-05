@@ -1,0 +1,123 @@
+---
+const sections = [
+  {
+    id: "talk-radio",
+    index: "01",
+    label: "Talk Radio",
+    note: "Voice, essays, build logs, signals.",
+  },
+  {
+    id: "music",
+    index: "02",
+    label: "Music",
+    note: "Vega selects from the catalogue.",
+  },
+] as const;
+---
+
+<nav class="station-nav" aria-label="Station sections">
+  {
+    sections.map((section) => (
+      <a
+        href={`#${section.id}`}
+        class="station-nav__link"
+        data-section-link={section.id}
+        aria-controls={section.id}
+        aria-current={section.id === "music" ? "location" : undefined}
+      >
+        <span class="station-nav__top">
+          <span class="station-nav__index">{section.index}</span>
+          <span class="station-nav__arrow" aria-hidden="true">
+            →
+          </span>
+        </span>
+        <span class="station-nav__label">{section.label}</span>
+        <span class="station-nav__note">{section.note}</span>
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .station-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.65rem;
+    margin: 1rem 0 0;
+  }
+
+  .station-nav__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--card) 30%, transparent);
+    color: var(--muted-foreground);
+    text-decoration: none;
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .station-nav__link:hover {
+    border-color: color-mix(in oklab, var(--primary) 60%, transparent);
+    color: var(--foreground);
+  }
+
+  .station-nav__link[aria-current] {
+    border-color: var(--primary);
+    background: color-mix(in oklab, var(--primary) 10%, transparent);
+    color: var(--foreground);
+    box-shadow: inset 0 1px 0
+      color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+
+  .station-nav__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .station-nav__index {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    color: var(--primary);
+  }
+
+  .station-nav__arrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    color: var(--muted-foreground);
+  }
+
+  .station-nav__link[aria-current] .station-nav__arrow {
+    color: var(--primary);
+  }
+
+  .station-nav__label {
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--foreground);
+  }
+
+  .station-nav__note {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: 1.45;
+    color: var(--muted-foreground);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .station-nav__link {
+      transition: none;
+    }
+  }
+</style>

@@ -20,14 +20,14 @@ const BASE = import.meta.env.BASE_URL;
 <section
   id="player"
   data-status-url={STREAM_STATUS_URL}
-  class="galaxy-glow rounded-xl border border-border/60 bg-card/30 p-6 sm:p-9"
+  class="galaxy-glow scroll-mt-24 mt-4 rounded-xl border border-border/60 bg-card/30 p-6 sm:p-9"
 >
   <div class="flex flex-wrap items-baseline gap-3 border-b border-border/60 pb-3">
-    <h1 class="font-display text-hero text-foreground uppercase">Radio</h1>
+    <h2 class="font-display text-display text-foreground uppercase">Live stream</h2>
     <span class="live-badge font-mono text-micro uppercase tracking-wider">● Live</span>
   </div>
   <p class="mt-3 text-lead text-muted-foreground max-w-[68ch]">
-    Reverb's AI internet radio station, playing from the cluster. Every track from
+    Reverb256's AI internet radio station, playing from the cluster. Every track from
     <em>These Worlds Are Made of Light</em> and <em>GENERATION ZERO</em>, in rotation.
     One stream, no skip, no shuffle.
   </p>
@@ -74,16 +74,6 @@ const BASE = import.meta.env.BASE_URL;
     </div>
   </div>
 
-  <div class="mt-6">
-    <h2 class="font-mono text-small text-primary uppercase tracking-wider">In rotation</h2>
-    <ul
-      id="track-list"
-      class="mt-3 divide-y divide-border/50 rounded-lg border border-border/60 bg-card/20 overflow-hidden"
-    ></ul>
-    <p id="list-note" class="mt-3 font-mono text-micro text-muted-foreground">
-      Loading the rotation…
-    </p>
-  </div>
 </section>
 
 <style is:global>
@@ -144,6 +134,7 @@ const BASE = import.meta.env.BASE_URL;
 </style>
 
 <script is:inline>
+  document.addEventListener("DOMContentLoaded", () => {
   const player = document.getElementById("player");
   const audio = document.getElementById("audio");
   const nowPlaying = document.getElementById("now-playing");
@@ -174,7 +165,7 @@ const BASE = import.meta.env.BASE_URL;
             '" data-cast="' +
             escapeHtml(name.toLowerCase()) +
             '">' +
-            escapeHtml(name) +
+            escapeHtml(name === "Reverb" ? "Reverb256 · host" : name) +
             "</span>"
         )
         .join("");
@@ -246,5 +237,6 @@ const BASE = import.meta.env.BASE_URL;
 
   audio?.addEventListener("error", () => {
     liveStatus.textContent = "The stream did not start. Press play to retry.";
+  });
   });
 </script>

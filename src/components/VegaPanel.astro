@@ -1,0 +1,180 @@
+---
+import { vegaLinks } from "../data/station";
+---
+
+<section
+  id="vega-set"
+  class="vega-panel galaxy-glow"
+  aria-labelledby="vega-title"
+>
+  <svg
+    class="vega-star"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      d="M12 1.5l2.1 8.4L22.5 12l-8.4 2.1L12 22.5l-2.1-8.4L1.5 12l8.4-2.1L12 1.5z"
+    ></path>
+  </svg>
+
+  <p class="vega-kicker">Vega / selector</p>
+  <h3 id="vega-title" class="vega-title">
+    I don't fill the silence.<br />I choose what goes in it.
+  </h3>
+  <p class="vega-lead">
+    Vega is the brightest star in Lyra, the harp. The Vega Set is the nightly
+    music block: album sides, deep cuts, dedications, and one useful sentence
+    per record. No hype, no skip, no borrowed hits.
+  </p>
+  <p class="vega-status">
+    First set in production · requests and dedications open now.
+  </p>
+
+  <div class="vega-links" aria-label="Vega's station links">
+    {
+      vegaLinks.map((link) => (
+        <a
+          href={link.href}
+          class="vega-link"
+          target={link.external ? "_blank" : undefined}
+          rel={link.external ? "noopener" : undefined}
+        >
+          <span class="vega-link__label">
+            {link.label}
+            <span aria-hidden="true">→</span>
+          </span>
+          <span class="vega-link__note">{link.note}</span>
+        </a>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .vega-panel {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid color-mix(in oklab, var(--border) 65%, transparent);
+    border-radius: 0.85rem;
+    background: color-mix(in oklab, var(--card) 34%, transparent);
+  }
+
+  .vega-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      30rem 15rem at 85% 0%,
+      oklch(0.716 0.1102 216.85 / 0.18),
+      transparent 70%
+    );
+  }
+
+  .vega-star {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--foreground);
+    opacity: 0.72;
+    pointer-events: none;
+  }
+
+  .vega-kicker {
+    position: relative;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: oklch(0.716 0.1102 216.85);
+  }
+
+  .vega-title {
+    position: relative;
+    margin: 0.35rem 0 0.75rem;
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    line-height: 0.98;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--foreground);
+  }
+
+  .vega-lead {
+    position: relative;
+    max-width: 62ch;
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: 1.6;
+    color: var(--muted-foreground);
+  }
+
+  .vega-status {
+    position: relative;
+    margin: 0.65rem 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.04em;
+    color: oklch(0.716 0.1102 216.85);
+  }
+
+  .vega-links {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.55rem;
+    margin-top: 1.25rem;
+  }
+
+  .vega-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid color-mix(in oklab, var(--border) 55%, transparent);
+    border-radius: 0.55rem;
+    background: color-mix(in oklab, var(--background) 35%, transparent);
+    text-decoration: none;
+    transition:
+      border-color 0.15s ease,
+      background 0.15s ease;
+  }
+
+  .vega-link:hover {
+    border-color: oklch(0.716 0.1102 216.85);
+    background: oklch(0.716 0.1102 216.85 / 0.08);
+  }
+
+  .vega-link__label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    color: var(--foreground);
+  }
+
+  .vega-link__label span {
+    color: oklch(0.716 0.1102 216.85);
+  }
+
+  .vega-link__note {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: 1.45;
+    color: var(--muted-foreground);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vega-link {
+      transition: none;
+    }
+  }
+</style>

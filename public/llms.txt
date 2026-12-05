@@ -1,9 +1,13 @@
 # Reverb AI Radio
 
-> Reverb's AI internet radio station — my tracks only, streaming locally.
+> Reverb's AI internet radio station — talk radio, the catalogue, and Vega's selections.
 
 ## Station
-- [Home](/): Player, track list, now playing
+- [Home](/): Talk Radio / Music shell, live player, rotation, now playing
+- [Talk Radio](/#talk-radio): The original five hosts, plus Lore; essays, build logs, source checks, listener signals
+- [Hosts](/#talk-radio): Reverb256 (human), Null, Fade, Pixel, Proxy, Lore; Vega on Music
+- [Music](/#music): The live rotation and Vega's set links
+- [Vega's links](/#vega-set): Requests, dedications, the released catalogue, SHEVIRAT.EXE
 - [Playlist](/playlist.json): All 20 tracks with audio URLs (machine-readable JSON)
 - [Tracks](/tracks/): Local MP3 drop-in directory
 
@@ -20,7 +24,7 @@
 - [VRChat](https://vrchat.com/home/user/usr_bddf1b9a-608f-4507-a01e-ed4f91638524): VRChat profile
 
 ## Technology
-- Built with [Astro](https://astro.build/) — static site, zero JS by default
+- Built with [Astro](https://astro.build/) — static site with small player and section-tab scripts
 - Deployed via [ArgoCD](https://argo-cd.readthedocs.io/) on k3s (media-k8s)
 - Stream source: [Suno](https://suno.com) CDN (officially unlocked, downloaded tracks)
 - Local fallback: `/tracks/*.mp3` (drop-in MP3s)
