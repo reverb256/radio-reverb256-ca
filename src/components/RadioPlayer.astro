@@ -124,6 +124,23 @@ const BASE = import.meta.env.BASE_URL;
   #track-list li.is-current strong {
     color: var(--primary);
   }
+
+  /* Cast tags: who is in the room on a given track. */
+  .cast-tag {
+    display: inline-block;
+    margin-left: 0.35rem;
+    padding: 0 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    vertical-align: middle;
+  }
+  .cast-reverb { color: var(--foreground); }
+  .cast-fade { color: #f8697b; border-color: #f8697b; }
+  .cast-null { color: #3db4d0; border-color: #3db4d0; }
+  .cast-pixel { color: #ec5f72; border-color: #ec5f72; }
+  .cast-proxy { color: #72a6c2; border-color: #72a6c2; }
 </style>
 
 <script is:inline>
@@ -149,12 +166,25 @@ const BASE = import.meta.env.BASE_URL;
       const li = document.createElement("li");
       li.className =
         "px-4 py-3 border-b border-border/40 last:border-0 flex justify-between items-baseline gap-3";
+      const cast = (t.cast || [])
+        .map(
+          (name) =>
+            '<span class="cast-tag cast-' +
+            escapeHtml(name.toLowerCase()) +
+            '" data-cast="' +
+            escapeHtml(name.toLowerCase()) +
+            '">' +
+            escapeHtml(name) +
+            "</span>"
+        )
+        .join("");
       li.innerHTML =
         '<span class="min-w-0 flex-1"><strong class="block text-foreground font-display text-small uppercase">' +
         escapeHtml(t.title || t.file) +
         '</strong><span class="block font-mono text-micro text-muted-foreground mt-0.5">' +
         escapeHtml(t.artist || "Reverb256") +
         (t.duration ? " · " + escapeHtml(t.duration) : "") +
+        cast +
         "</span></span>";
       li.dataset.title = (t.title || t.file || "").toLowerCase();
       trackList.appendChild(li);
