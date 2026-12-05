@@ -1,15 +1,19 @@
 name: issue-automation
 
+# Labels new and edited issues from their title/body.
+#
+# History: this workflow used to also run an hourly "kanban-sync" and post a
+# "Kanban tracking" comment on every new issue. The kanban board was dropped on
+# 2026-12-05, and those jobs were broken anyway: actions/github-script exposes
+# the event payload as `context.payload`, not `github.event`, so every run threw
+# on `github.event.issue.title`. Only the labelling survives.
+
 on:
   issues:
-    types: [opened, edited, labeled, unlabeled, closed, reopened]
-  schedule:
-    - cron: '0 * * * *'  # hourly sync
-  workflow_dispatch:
+    types: [opened, edited, labeled, unlabeled, reopened]
 
-concurrency:
-  group: issue-automation-${{ github.event.issue.number || github.run_id }}
-  cancel-in-progress: true
+permissions:
+  issues: write
 
 jobs:
   auto-label:
@@ -18,119 +22,41 @@ jobs:
       - uses: actions/github-script@v7
         with:
           script: |
-            const issue = context.issue;
-            const title = github.event.issue.title.toLowerCase();
-            const body = (github.event.issue.body || '').toLowerCase();
+            const issue = context.payload.issue;
+            if (!issue) {
+              console.log('No issue in payload, nothing to label');
+              return;
+            }
+
+            const title = (issue.title || '').toLowerCase();
+            const body = (issue.body || '').toLowerCase();
             const labels = new Set();
 
-            // Phase labels from title
+            // Phase label from the title, e.g. "Phase 3.5" or "Phase 10".
             const phaseMatch = title.match(/phase\s+(\d+(\.\d+)?)/i);
             if (phaseMatch) labels.add(`phase-${phaseMatch[1]}`);
 
-            // Keyword-based labels
             if (title.includes('haven') || body.includes('haven')) labels.add('haven');
             if (title.includes('cloudflare') || title.includes('pages')) labels.add('ci-cd');
             if (title.includes('dependabot') || title.includes('vulnerab')) labels.add('ci-cd');
             if (title.includes('research')) labels.add('research');
             if (title.includes('cast') || title.includes('tag')) labels.add('design-system');
-            if (title.includes('icecast') || title.includes('liquidsoap')) labels.add('phase-1');
-            if (title.includes('listener') || title.includes('interaction')) labels.add('phase-3');
-            if (title.includes('segment') || title.includes('production')) labels.add('phase-4');
-            if (title.includes('artwork') || title.includes('clip')) labels.add('phase-5');
-            if (title.includes('web app') || title.includes('player')) labels.add('phase-6');
-            if (title.includes('reliability') || title.includes('edge')) labels.add('phase-7');
-            if (title.includes('distribution') || title.includes('multistream')) labels.add('phase-10');
-            if (title.includes('ops') || title.includes('observability')) labels.add('phase-11');
 
-            // Apply labels
-            const existingLabels = github.rest.issues.listLabelsOnIssue({
+            const existing = new Set(
+              (issue.labels || []).map((label) =>
+                typeof label === 'string' ? label : label.name
+              )
+            );
+            const missing = [...labels].filter((label) => !existing.has(label));
+            if (missing.length === 0) {
+              console.log(`Issue #${issue.number}: no new labels to add`);
+              return;
+            }
+
+            await github.rest.issues.addLabels({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              issue_number: issue.number
+              issue_number: issue.number,
+              labels: missing,
             });
-            const existing = new Set((await existingLabels).data.map(l => l.name));
-
-            for (const label of labels) {
-              if (!existing.has(label)) {
-                github.rest.issues.addLabels({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  issue_number: issue.number,
-                  labels: [label]
-                });
-              }
-            }
-
-  auto-project:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/github-script@v7
-        with:
-          script: |
-            // Add issue to the radio project board (projectv2)
-            const issue = context.issue;
-            console.log(`Processing issue #${issue.number}: ${issue.title}`);
-            // Project board assignment handled via GitHub UI or gh CLI
-            // This is a placeholder for future project v2 API integration
-
-  kanban-sync:
-    runs-on: ubuntu-latest
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    steps:
-      - uses: actions/github-script@v7
-        with:
-          script: |
-            // Sync open issues without kanban task references
-            // This runs hourly to ensure every open issue has tracking
-            const { data: issues } = await github.rest.issues.listForRepo({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'open',
-              sort: 'updated',
-              direction: 'asc',
-              per_page: 100
-            });
-
-            for (const issue of issues) {
-              const body = issue.body || '';
-              // Check if issue already references a kanban task
-              if (body.includes('Kanban task') || body.includes('t_')) {
-                console.log(`Issue #${issue.number} already has kanban reference`);
-                continue;
-              }
-              console.log(`Issue #${issue.number} needs kanban task creation`);
-              // Kanban task creation would be handled by Hermes agent
-              // This workflow flags issues for manual kanban creation
-            }
-
-  close-stale:
-    runs-on: ubuntu-latest
-    if: github.event_name == 'schedule'
-    steps:
-      - uses: actions/stale@v9
-        with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
-          stale-issue-message: 'This issue has been inactive for 30 days. It will be closed if no further activity occurs.'
-          stale-issue-label: 'stale'
-          exempt-issue-labels: 'phase-1,phase-2,phase-3,phase-3.5,phase-4,phase-5,phase-6,phase-7,phase-8,phase-10,phase-11,ci-cd,research,design-system'
-          days-before-issue-stale: 30
-          days-before-issue-close: 14
-          close-issue-message: 'This issue has been closed due to inactivity. Reopen if work needs to resume.'
-
-  kanban-link-comment:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/github-script@v7
-        with:
-          script: |
-            // Add kanban task link comment to newly opened issues
-            const issue = context.issue;
-            const body = github.event.issue.body || '';
-            if (!body.includes('Kanban task') && !body.includes('t_')) {
-              github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: issue.number,
-                body: '📋 **Kanban tracking**: This issue will be tracked on the fleet kanban board. The assigned agent will create a kanban task card and link it here.'
-              });
-            }
+            console.log(`Issue #${issue.number}: added ${missing.join(', ')}`);

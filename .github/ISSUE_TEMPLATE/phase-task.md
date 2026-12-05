@@ -1,20 +1,15 @@
 ---
 name: "Radio Phase Task"
-about: "Create a new radio implementation phase task linked to kanban"
+about: "Create a new radio implementation phase task"
 title: "[PHASE X] "
-labels: ["phase-X"]
-assignees: ["fleet-infra"]
-projects: ["radio-reverb256-ca"]
+labels: []
+assignees: []
 ---
 
 ## Description
 Brief description of what this phase task entails.
 
-## Kanban Task
-Kanban task will be created by the assigned Hermes agent.
-
 ## Acceptance Criteria
-- [ ] Kanban task created and linked to this issue
 - [ ] Implementation complete and verified
 - [ ] Tests pass
 - [ ] Documentation updated

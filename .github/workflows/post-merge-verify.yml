@@ -29,9 +29,11 @@ jobs:
           fi
       - name: Verify audio sources return 206
         run: |
-          # Check first CloudFront m4a URL from playlist
+          # Check the first three audio sources from the playlist. The JSON
+          # field is `src` (it used to be read as `audio`, which matched no
+          # track and made this loop pass without checking anything).
           FAIL=0
-          for URL in $(python3 -c "import json; data=json.load(open('public/playlist.json')); [print(t['audio']) for t in data.get('tracks',[])[:3] if t.get('audio')]"); do
+          for URL in $(python3 -c "import json; data=json.load(open('public/playlist.json')); [print(t['src']) for t in data.get('tracks',[])[:3] if t.get('src')]"); do
             STATUS=$(curl -s -o /dev/null -w "%{http_code}" -r 0-0 "$URL" || echo "000")
             echo "$URL -> $STATUS"
             if [ "$STATUS" != "206" ]; then
