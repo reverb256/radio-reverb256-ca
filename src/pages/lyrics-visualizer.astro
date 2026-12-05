@@ -93,7 +93,9 @@ const trackMissing = trackIndexRaw === "" || Number.isNaN(trackIndex) || trackIn
         return `${m}:${sec.toString().padStart(2, "0")}`;
       }
 
-      fetch("/playlist.json")
+      const BASE = "${import.meta.env.BASE_URL}";
+
+      fetch(BASE + "playlist.json")
         .then((r) => r.json())
         .then((data) => {
           tracks = data.tracks || data;

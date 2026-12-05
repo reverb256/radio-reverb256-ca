@@ -98,7 +98,9 @@ const trackIndex = trackIndexRaw ? Number(trackIndexRaw) : -1;
 
     buildUI();
 
-    fetch("/playlist.json")
+    const BASE = "${import.meta.env.BASE_URL}";
+
+    fetch(BASE + "playlist.json")
       .then((r) => r.json())
       .then((data) => {
         tracks = data.tracks || data;

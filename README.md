@@ -80,13 +80,18 @@ npm run preview
 
 ## Deploy
 
-The live site at `radio.reverb256.ca` is served from `nginx:alpine` on a single-node k3s cluster (nexus), managed by ArgoCD from the `reverb256/media-k8s` repo. Cloudflare tunnel routes `radio.reverb256.ca` → `radio.radio.svc.cluster.local:80`.
+The frontend is static and is published to **GitHub Pages** by `.github/workflows/pages.yml` on every push to `main`:
 
-To deploy a static build to any host:
+**<https://reverb256.github.io/radio-reverb256-ca/>**
+
+The build runs with `SITE_URL=https://reverb256.github.io` and `BASE_PATH=/radio-reverb256-ca`; links and assets use `import.meta.env.BASE_URL` so the same source works at a root domain too. k3s (`maplespike`) is reserved for the station's live infrastructure — the stream and controller — not the frontend.
+
+Cloudflare Pages is retired (`cloudflare/pages-action` no longer resolves, `radio-3qt.pages.dev` is 404, no token in the repo). The old `media-k8s` ConfigMap is no longer the site.
+
+To build the same output locally:
 
 ```bash
-npm run build
-# dist/ contains the static site — copy to any static host or CDN
+SITE_URL=https://reverb256.github.io BASE_PATH=/radio-reverb256-ca npm run build
 ```
 
 ## Tracks & Cast

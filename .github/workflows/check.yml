@@ -14,12 +14,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          # Astro 7 requires Node >= 22.23.4; the site build and the image
+          # build (node:22-alpine) must agree.
+          node-version: '22'
           cache: 'npm'
       - name: Install dependencies
         run: npm ci
       - name: Build
         run: npm run build
+
+      # The deploy target is a GitHub Pages project path; build it here too so
+      # base-path regressions fail on the PR, not after the merge.
+      - name: Build for GitHub Pages
+        run: npm run build
+        env:
+          SITE_URL: https://reverb256.github.io
+          BASE_PATH: /radio-reverb256-ca
       - name: Validate playlist.json cast fields
         run: python3 scripts/validate-playlist.py
       - name: Test suite

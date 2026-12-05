@@ -17,8 +17,13 @@ export const FACEBOOK_URL = "https://www.facebook.com/Reverb256";
 
 export const SUBSTACK_URL = "https://reverb256.substack.com";
 
+// `SITE` is compiled by Astro: `import.meta.env.SITE` is astro.config's `site`
+// and `BASE_URL` is its `base`, so the same module works at the root domain
+// and under a GitHub Pages project path.
+const BASE_URL = import.meta.env.BASE_URL;
+
 export const SITE = {
-  url: "https://radio.reverb256.ca",
+  url: import.meta.env.SITE,
   title: "Reverb256",
   description: "Writing, music and projects by Reverb on sovereignty, signal, and building a life you own.",
   lang: "en",
@@ -38,10 +43,10 @@ export const SITE = {
       "https://reverb256.dev",
     ],
   },
-  ogImage: "/og/site.svg",
+  ogImage: `${BASE_URL}og/site.svg`,
   ogImageWidth: 1200,
   ogImageHeight: 630,
-  icon: "/favicon.svg",
-  icon32: "/icon-32.svg",
-  appleTouchIcon: "/apple-touch-icon.svg",
+  icon: `${BASE_URL}favicon.svg`,
+  icon32: `${BASE_URL}icon-32.svg`,
+  appleTouchIcon: `${BASE_URL}apple-touch-icon.svg`,
 } as const;
