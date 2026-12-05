@@ -201,8 +201,11 @@ const BASE = import.meta.env.BASE_URL;
       const data = await response.json();
       const sources = data?.icestats?.source;
       const list = Array.isArray(sources) ? sources : sources ? [sources] : [];
-      const show = list.find((s) => s.server_name === "Reverb256 Radio") || list[0];
+      const show = list.find((s) => s.server_name === "Reverb256 Radio");
       if (!show) {
+        // The standby mount is live but the show source is not: say that,
+        // instead of presenting Icecast's "Unspecified description".
+        nowPlaying.textContent = "Standby";
         liveStatus.textContent = "The stream is between shows — standby is playing.";
         return;
       }
