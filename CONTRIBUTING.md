@@ -40,17 +40,23 @@ cast (Reverb, Null, Fade, Pixel, Proxy) and every `src` URL reachable.
 
 ## Deployment
 
-Production at `radio.reverb256.ca` is `nginx:alpine` in the `radio` namespace,
-managed by ArgoCD from `reverb256/media-k8s`, path `cluster/addons/radio`. That
-manifest carries the live HTML and `playlist.json` as a ConfigMap — it is not
-generated from this repo's `dist/`, so a merge here does not change the live
-site by itself. If you need a source change on air, mirror it into the
-media-k8s ConfigMap (or migrate the deploy path first), and bump the
-`radio.reverb256.ca/config-version` annotation to roll the pod.
+The **frontend is static and lives on GitHub Pages**; k3s is reserved for the
+station's live infrastructure (stream, controller) — no VM or compose host.
 
-The Cloudflare Pages deploy workflow was retired on 2026-12-05: the
-`cloudflare/pages-action` action is no longer resolvable and the `radio-3qt`
-project returns 404.
+`.github/workflows/pages.yml` builds on every push to `main` and publishes to
+GitHub Pages:
+
+- <https://reverb256.github.io/radio-reverb256-ca/>
+- build env `SITE_URL=https://reverb256.github.io`, `BASE_PATH=/radio-reverb256-ca`
+
+Every internal link and asset URL reads `import.meta.env.BASE_URL`, so the same
+source builds for the project path or for a root domain. To attach
+`radio.reverb256.ca` later, add `public/CNAME` and build with the default
+`SITE_URL`/`BASE_PATH`.
+
+Cloudflare Pages was retired on 2026-12-05: `cloudflare/pages-action` no longer
+resolves, `radio-3qt.pages.dev` returns 404, and the repo has no Cloudflare
+token. The hand-edited ConfigMap in `media-k8s` is no longer the site.
 
 ## License
 

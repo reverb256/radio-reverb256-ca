@@ -1,0 +1,53 @@
+name: pages
+
+# The frontend is static, so it is hosted on GitHub Pages rather than on the
+# cluster: k3s is for the station's live infrastructure (stream, controller).
+# Cloudflare Pages was the previous target; its action no longer resolves and
+# there is no Cloudflare token in the repo, so Pages is the deploy path.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Build for the project path
+        run: npm run build
+        env:
+          SITE_URL: https://reverb256.github.io
+          BASE_PATH: /radio-reverb256-ca
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
