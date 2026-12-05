@@ -51,8 +51,15 @@ jobs:
           data = json.load(open("/tmp/playlist.json"))
           tracks = data.get("tracks", data)
           assert len(tracks) == 20, f"expected 20 tracks, found {len(tracks)}"
-          missing = [t["title"] for t in tracks if not t.get("src")]
-          assert not missing, f"tracks without src: {missing}"
+          # Tracks carry `url` (Suno/local stream) and optionally `file`; the
+          # old check looked for `src`, which no track has, so it failed on
+          # every run after the deploy worked.
+          missing = [
+              t["title"]
+              for t in tracks
+              if not (t.get("url") or t.get("file"))
+          ]
+          assert not missing, f"tracks without url/file: {missing}"
           print(f"playlist ok: {len(tracks)} tracks")
           PY
 

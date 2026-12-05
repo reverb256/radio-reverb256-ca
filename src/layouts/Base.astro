@@ -59,7 +59,7 @@ const IMAGE_TYPES: Record<string, string> = {
   webp: "image/webp",
   avif: "image/avif",
 };
-const ogImageType = IMAGE_TYPES[(image ?? "").split(".").pop()?.toLowerCase() ?? ""];
+const ogImageType = IMAGE_TYPES[(image ?? SITE.ogImage).split(".").pop()?.toLowerCase() ?? ""];
 
 const ogImageAlt =
   imageAlt ??
