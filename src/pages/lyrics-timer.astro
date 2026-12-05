@@ -6,7 +6,7 @@ const trackIndex = trackIndexRaw ? Number(trackIndexRaw) : -1;
 
 ---
 <Base title="Lyrics Timer" description="Time lyrics line by line — hold SPACE at start, release at end." bare>
-  <div id="lyrics-timer-app">
+  <div id="lyrics-timer-app" data-track-index={trackIndex}>
     <div id="lyrics-timer-shell">Loading…</div>
   </div>
 </Base>
@@ -16,7 +16,7 @@ const trackIndex = trackIndexRaw ? Number(trackIndexRaw) : -1;
     const APP = document.getElementById("lyrics-timer-app");
     if (!APP) return;
 
-    const TRACK_INDEX = ${trackIndex};
+    const TRACK_INDEX = Number(APP.dataset.trackIndex);
     if (Number.isNaN(TRACK_INDEX) || TRACK_INDEX < 0) {
       APP.innerHTML = `
         <div style="max-width:720px;margin:4rem auto;padding:2rem;text-align:center;font-family:monospace;">
@@ -98,7 +98,7 @@ const trackIndex = trackIndexRaw ? Number(trackIndexRaw) : -1;
 
     buildUI();
 
-    const BASE = "${import.meta.env.BASE_URL}";
+    const BASE = document.querySelector('meta[name="r256-base"]')?.content || "/";
 
     fetch(BASE + "playlist.json")
       .then((r) => r.json())

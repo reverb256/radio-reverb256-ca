@@ -7,7 +7,7 @@ const trackMissing = trackIndexRaw === "" || Number.isNaN(trackIndex) || trackIn
 
 ---
 <Base title="Lyrics Visualizer" description="Fluid lyrics visualization synced to audio playback." bare>
-  <div id="lyrics-visualizer">
+  <div id="lyrics-visualizer" data-track-index={trackIndex}>
     {trackMissing ? (
       <div class="viz-empty">
         <h1>Lyrics Visualizer</h1>
@@ -40,7 +40,7 @@ const trackMissing = trackIndexRaw === "" || Number.isNaN(trackIndex) || trackIn
     const APP = document.getElementById("lyrics-visualizer");
     if (!APP) return;
 
-    const TRACK_INDEX = ${trackIndex};
+    const TRACK_INDEX = Number(APP.dataset.trackIndex);
     if (Number.isNaN(TRACK_INDEX) || TRACK_INDEX < 0) return;
 
     // Load Pretext from CDN
@@ -93,7 +93,7 @@ const trackMissing = trackIndexRaw === "" || Number.isNaN(trackIndex) || trackIn
         return `${m}:${sec.toString().padStart(2, "0")}`;
       }
 
-      const BASE = "${import.meta.env.BASE_URL}";
+      const BASE = document.querySelector('meta[name="r256-base"]')?.content || "/";
 
       fetch(BASE + "playlist.json")
         .then((r) => r.json())
