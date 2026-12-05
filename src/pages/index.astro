@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import RadioPlayer from "../components/RadioPlayer.astro";
+import StationShell from "../components/StationShell.astro";
 import { tracks } from "../data/tracks";
 import { SITE } from "../lib/site";
 
@@ -27,8 +27,9 @@ const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "MusicPlaylist",
-    name: "Reverb AI Radio",
-    description: "My tracks only — Reverb's Suno catalogue, streaming locally.",
+    name: "RVB/NET — Talk Radio / Music",
+    description:
+      "Talk radio and music from Reverb256. One live stream, two ways in.",
     url: SITE.url,
     numberOfTracks: tracks.length,
     tracks: trackList,
@@ -37,9 +38,71 @@ const jsonLd = [
 ---
 
 <Base
-  title="Radio"
-  description="Reverb's AI internet radio station — my tracks only, streaming locally from Suno."
+  title="Talk Radio / Music"
+  description="RVB/NET — talk radio and music from Reverb256. One live stream, two ways in."
   jsonLd={jsonLd}
+  wide
 >
-  <RadioPlayer first={tracks[0] ?? null} />
+  <header class="station-hero">
+    <p class="station-hero__kicker">RVB/NET · radio.reverb256.ca</p>
+    <h1 class="station-hero__title">Talk Radio <span>/</span> Music</h1>
+    <p class="station-hero__lead">
+      The room after the room. Reverb256's catalogue, essays and signals — one
+      live stream, two ways in.
+    </p>
+    <p class="station-hero__sub">
+      Talk Radio is the original five hosts, with Lore. Music is Vega. The
+      stream never stops; the sections change what you're looking at, not
+      what's playing.
+    </p>
+  </header>
+
+  <StationShell />
 </Base>
+
+<style>
+  .station-hero {
+    padding: clamp(2rem, 4vw, 3.5rem) 0 1.5rem;
+    border-bottom: 1px solid
+      color-mix(in oklab, var(--border) 55%, transparent);
+  }
+
+  .station-hero__kicker {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .station-hero__title {
+    margin: 0.4rem 0 0.9rem;
+    font-family: var(--font-display);
+    font-size: var(--text-hero);
+    line-height: 0.95;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--foreground);
+  }
+
+  .station-hero__title span {
+    color: var(--primary);
+  }
+
+  .station-hero__lead {
+    max-width: 62ch;
+    margin: 0 0 0.5rem;
+    font-size: var(--text-lead);
+    line-height: 1.6;
+    color: var(--foreground);
+  }
+
+  .station-hero__sub {
+    max-width: 68ch;
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: 1.6;
+    color: var(--muted-foreground);
+  }
+</style>

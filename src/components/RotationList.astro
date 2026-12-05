@@ -1,0 +1,48 @@
+---
+---
+
+<section class="rotation" aria-labelledby="rotation-title">
+  <div class="rotation__head">
+    <h3 id="rotation-title" class="rotation__title">In rotation</h3>
+    <p class="rotation__note">
+      The live library. Vega works from this, not a shuffle.
+    </p>
+  </div>
+  <ul
+    id="track-list"
+    class="mt-3 divide-y divide-border/50 rounded-lg border border-border/60 bg-card/20 overflow-hidden"
+  ></ul>
+  <p id="list-note" class="mt-3 font-mono text-micro text-muted-foreground">
+    Loading the rotation…
+  </p>
+</section>
+
+<style>
+  .rotation__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .rotation__title {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .rotation__note {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    color: var(--muted-foreground);
+  }
+
+  .rotation #track-list {
+    margin-top: 0.75rem;
+  }
+</style>

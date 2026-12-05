@@ -1,5 +1,11 @@
 # ROADMAP — Reverb AI Radio (`radio.reverb256.ca`)
 
+> **Status: historical.** Current canon: [`docs/station-vision.md`](docs/station-vision.md)
+> and [`docs/rvbnet-gap-map.md`](docs/rvbnet-gap-map.md). Reverb256 is the human
+> host/artist, not a character. The original five hosts are retained
+> (Reverb256, Null, Fade, Pixel, Proxy); Lore and Vega join them. The zephyr LLM
+> lane below is superseded — use forge or the fleet router.
+
 Synthesized from [SUB/WAVE](https://github.com/perminder-klair/subwave) (agentic AI DJ, personal internet radio) and
 [NIX/FM](https://github.com/nixfred/NixFM) (24/7 local-AI talk radio). Adapted to the Reverb homelab stack:
 k3s + ArgoCD on nexus, zephyr RTX 3090 (Bonsai2 llama-swap `:21590`, ComfyUI), forge RTX 4060s, Cloudflare tunnel,
@@ -54,8 +60,8 @@ per-listener shuffle.
 **Goal:** An AI DJ that picks tracks and talks between them — station idents, time checks, weather, track intros —
 using only local models on Reverb hardware.
 
-**5-person cast:**
-* **Reverb** — anchor, station voice, introduces tracks and segments
+**5-person cast (retained; Reverb256 is the human host, not a character):**
+* **Reverb256** — human host, anchor, introduces tracks and segments
 * **Null** — gamer/hardware talk, gruff and fast, knows the stack
 * **Fade** — music lore, warm and expressive, track lore and history
 * **Pixel** — OC/mascot segments (cat ears, never human ears), playful high-energy

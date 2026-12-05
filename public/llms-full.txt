@@ -1,10 +1,12 @@
 # Reverb AI Radio — Full Context
 
-> Reverb's AI internet radio station — my tracks only, streaming locally.
+> Reverb's AI internet radio station — talk radio, the catalogue, and Vega's selections.
 
 ## Station
 
 Home page: https://radio.reverb256.ca/
+The page is a Talk Radio / Music shell. A single live player stays at the top; the section toggle changes the editorial panel below it. Talk Radio carries the show slate, the original five hosts (Reverb256 is the human host, not a character) plus Lore, and a listener signal link. Music carries the 20-track rotation and Vega's first station links — the Vega Set, requests, dedications, the released catalogue, SHEVIRAT.EXE, and the liner notes.
+
 The player loads /playlist.json client-side and renders 20 tracks. Each track has a `url` (Suno CDN m4a, streams immediately) and an optional `file` (local MP3 at /tracks/<file>). No autoplay — press play to start.
 
 ## Playlist (all 20 tracks)

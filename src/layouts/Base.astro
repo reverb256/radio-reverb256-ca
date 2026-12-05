@@ -22,6 +22,7 @@ interface Props {
   markdown?: string;
   bare?: boolean;
   analytics?: boolean;
+  wide?: boolean;
 }
 
 const {
@@ -42,6 +43,7 @@ const {
   markdown,
   bare = false,
   analytics = true,
+  wide = false,
 } = Astro.props;
 
 const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
@@ -161,7 +163,7 @@ const websiteSchema = {
 
     {!bare && <SiteHeader path={Astro.url.pathname} />}
 
-    <main id="main" class="mx-auto w-full max-w-6xl px-[clamp(1rem,2.5vw,1.75rem)] pb-[clamp(3rem,6vh,5rem)]" data-pagefind-ignore={searchable ? undefined : ""}>
+    <main id="main" class="mx-auto w-full max-w-6xl px-[clamp(1rem,2.5vw,1.75rem)] pb-[clamp(3rem,6vh,5rem)]" data-pagefind-ignore={searchable ? undefined : ""} data-wide={wide ? "true" : undefined}>
       <slot />
     </main>
 

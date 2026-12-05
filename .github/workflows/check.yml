@@ -36,6 +36,7 @@ jobs:
         run: |
           python3 tests/test_playlist_cast.py
           python3 tests/test_radioplayer_cast.py
+          python3 tests/test_station_shell.py
           python3 tests/test_og_card.py
           bash tests/test_haven_bridge.sh
           bash tests/test_build_cast.sh

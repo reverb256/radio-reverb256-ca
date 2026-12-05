@@ -1,0 +1,240 @@
+---
+import { talkShows } from "../data/station";
+---
+
+<section aria-labelledby="talk-radio-title">
+  <header class="talk-head">
+    <p class="talk-kicker">01 / Talk Radio</p>
+    <h2 id="talk-radio-title" class="talk-title">A voice, an idea, a source.</h2>
+    <p class="talk-lead">
+      Essays, build logs, source checks and listener signals. The talk block is
+      where the catalogue explains itself.
+    </p>
+    <p class="talk-hosts">
+      <span class="talk-hosts__label">Hosts</span>
+      Reverb256 (human) · Null · Fade · Pixel · Proxy · Lore
+    </p>
+    <p class="talk-note">
+      First season in production. The links below are the source material, not
+      episode pages.
+    </p>
+  </header>
+
+  <div class="talk-grid">
+    {
+      talkShows.map((show, index) => (
+        <article class="talk-card">
+          <div class="talk-card__top">
+            <span>{String(index + 1).padStart(2, "0")}</span>
+            <span>{show.cadence}</span>
+          </div>
+          <h3>{show.title}</h3>
+          <p class="talk-card__hosts">{show.hosts}</p>
+          <p>{show.description}</p>
+          <a
+            href={show.href}
+            target={show.href.startsWith("http") ? "_blank" : undefined}
+            rel={show.href.startsWith("http") ? "noopener" : undefined}
+          >
+            {show.linkLabel} <span aria-hidden="true">→</span>
+          </a>
+        </article>
+      ))
+    }
+  </div>
+
+  <div class="signal-cta">
+    <div>
+      <p class="signal-cta__title">
+        Have a question, a critique, or a world that woke you up?
+      </p>
+      <p class="signal-cta__note">
+        Voice notes and questions are aired with permission. No synthetic
+        callers.
+      </p>
+    </div>
+    <a
+      class="signal-cta__link"
+      href="mailto:hey@reverb256.ca?subject=Signal%20for%20RVB%2FNET"
+    >
+      Send a signal <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</section>
+
+<style>
+  .talk-head {
+    max-width: 68ch;
+  }
+
+  .talk-kicker {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .talk-title {
+    margin: 0.35rem 0 0.6rem;
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--foreground);
+  }
+
+  .talk-lead {
+    margin: 0;
+    font-size: var(--text-lead);
+    line-height: 1.6;
+    color: var(--muted-foreground);
+  }
+
+  .talk-hosts {
+    margin: 0.75rem 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: 1.6;
+    color: var(--muted-foreground);
+  }
+
+  .talk-hosts__label {
+    margin-right: 0.4rem;
+    color: var(--primary);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .talk-note {
+    margin: 0.5rem 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    color: var(--muted-foreground);
+  }
+
+  .talk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.65rem;
+    margin-top: 1.25rem;
+  }
+
+  .talk-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 1rem;
+    border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--card) 28%, transparent);
+  }
+
+  .talk-card__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .talk-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: var(--foreground);
+  }
+
+  .talk-card p {
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: 1.5;
+    color: var(--muted-foreground);
+  }
+
+  .talk-card .talk-card__hosts {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    color: var(--primary);
+  }
+
+  .talk-card a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: auto;
+    padding-top: 0.4rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .talk-card a:hover {
+    color: var(--link-hover, var(--link));
+    text-decoration-color: currentColor;
+  }
+
+  .signal-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.25rem;
+    padding: 1rem 1.1rem;
+    border: 1px dashed color-mix(in oklab, var(--primary) 45%, transparent);
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--card) 22%, transparent);
+  }
+
+  .signal-cta__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: var(--foreground);
+  }
+
+  .signal-cta__note {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    color: var(--muted-foreground);
+  }
+
+  .signal-cta__link {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--primary);
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+
+  .signal-cta__link:hover {
+    background: color-mix(in oklab, var(--primary) 85%, white);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .signal-cta__link {
+      transition: none;
+    }
+  }
+</style>

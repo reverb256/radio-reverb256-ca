@@ -5,7 +5,7 @@ are welcome: bug reports, accessibility fixes, and playlist corrections first.
 
 ## Development
 
-Requires Node 20+ and npm 10.
+Requires Node 22+ and npm 10 (Astro 7).
 
 ```bash
 npm ci
@@ -22,12 +22,16 @@ npm run build
 python3 scripts/validate-playlist.py
 python3 tests/test_playlist_cast.py
 python3 tests/test_radioplayer_cast.py
+python3 tests/test_station_shell.py
 bash tests/test_haven_bridge.sh
 bash tests/test_build_cast.sh
 ```
 
-Playlist changes must keep every track's `cast` array within the five-person
-cast (Reverb, Null, Fade, Pixel, Proxy) and every `src` URL reachable.
+Playlist changes must keep every track's `cast` array within the legacy host
+tags (Reverb, Null, Fade, Pixel, Proxy) and every `src` URL reachable. `Reverb`
+is the human host's legacy tag, not a character; the player displays it as
+"Reverb256 · host". Null, Fade, Pixel and Proxy are characters. Lore and Vega
+are additional hosts; at least five hosts remain on the roster.
 
 ## PR flow
 

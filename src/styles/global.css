@@ -371,6 +371,10 @@ main {
   max-width: var(--measure);
 }
 
+main[data-wide="true"] {
+  max-width: 72rem;
+}
+
 /* ===== Footer (matches SiteFooter.astro verbatim) ===== */
 footer {
   margin-top: 4rem;

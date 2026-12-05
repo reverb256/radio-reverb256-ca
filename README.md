@@ -1,10 +1,10 @@
 # radio-reverb256-ca
 
-Reverb AI Radio — a static Astro site serving Reverb256's own Suno catalogue at `radio.reverb256.ca`. Twenty tracks across *These Worlds Are Made of Light* and *GENERATION ZERO*, streaming locally with a 5-person AI DJ cast (Reverb, Null, Fade, Pixel, Proxy), DistroKid-style lyrics timing, and a Haven-bridge social syndication pipeline.
+Reverb AI Radio — a static Astro site serving Reverb256's own Suno catalogue at `radio.reverb256.ca`. Twenty tracks across *These Worlds Are Made of Light* and *GENERATION ZERO*, a Talk Radio / Music shell, and a host roster that keeps the original five — Reverb256 (the human host, not a character), Null, Fade, Pixel, Proxy — and adds Lore and Vega. DistroKid-style lyrics timing and the Haven-bridge syndication pipeline are still here.
 
 ## Stack
 
-- [Astro](https://astro.build/) 4.16 — static site generator
+- [Astro](https://astro.build/) 7 — static site generator
 - [@chenglou/pretext](https://github.com/chenglou/pretext) — fluid text layout for lyrics visualizer
 - [Tailwind CSS](https://tailwindcss.com/) — styling
 - vanilla JS client-side — audio player, cast tags, lyrics rendering
@@ -31,16 +31,22 @@ radio-reverb256-ca/
 │   └── tracks/README.md
 ├── src/
 │   ├── pages/
-│   │   ├── index.astro        # Radio player landing page
+│   │   ├── index.astro        # Talk Radio / Music station shell
 │   │   ├── lyrics-timer.astro # DistroKid-style hold-to-time lyric timing
 │   │   └── lyrics-visualizer.astro # Canvas fluid lyric animations
 │   ├── components/
-│   │   ├── RadioPlayer.astro  # Audio player with cast tag display
-│   │   ├── PWAInstall.astro   # PWA install prompt
+│   │   ├── StationShell.astro  # Persistent player + section panels
+│   │   ├── StationNav.astro    # Talk Radio / Music switcher
+│   │   ├── TalkRadio.astro     # Show slate + host roster
+│   │   ├── VegaPanel.astro     # Vega's first station links
+│   │   ├── RotationList.astro  # Music rotation
+│   │   ├── RadioPlayer.astro   # Live stream + cast tag display
+│   │   ├── PWAInstall.astro
 │   │   ├── SiteHeader.astro
 │   │   └── SiteFooter.astro
 │   ├── data/
-│   │   └── tracks.ts          # TypeScript track data source
+│   │   ├── station.ts         # Talk slate + Vega links
+│   │   └── tracks.ts          # TypeScript track data
 │   ├── layouts/
 │   │   └── Base.astro         # JSON-LD schemas (Organization, WebSite, MusicPlaylist)
 │   ├── styles/
@@ -54,9 +60,13 @@ radio-reverb256-ca/
 ├── tests/
 │   ├── test_playlist_cast.py
 │   ├── test_radioplayer_cast.py
+│   ├── test_station_shell.py
 │   ├── test_haven_bridge.sh
 │   └── test_build_cast.sh
 ├── docs/
+│   ├── station-vision.md      # Canon: format, hosts, show slate
+│   ├── rvbnet-gap-map.md      # Gap map against NIX/FM and SUB/WAVE
+│   ├── lyrics-audit.md        # Catalogue/lyrics reconciliation
 │   └── superpowers/plans/
 │       └── 2026-12-04-radio-cast-implementation.md
 └── .gitignore
@@ -100,7 +110,7 @@ All 20 tracks are Reverb256's own Suno catalogue (TWAML + GENERATION ZERO), serv
 - 5 tracks from `reverb256.ca/audio/*.mp3` (HTTP 206 Range)
 - 15 tracks from Suno CloudFront m4a URLs (HTTP 200)
 
-Each track has a `cast` array with 1-2 cast members from {Reverb, Null, Fade, Pixel, Proxy}.
+Each track has a `cast` array with 1-2 legacy host tags from {Reverb, Null, Fade, Pixel, Proxy}. `Reverb` is the human host's legacy playlist tag, displayed as `Reverb256 · host` in the player; it is not a character. Null, Fade, Pixel and Proxy are characters. Lore and Vega are additional hosts; Vega leads Music.
 
 ## Lyrics Timing
 

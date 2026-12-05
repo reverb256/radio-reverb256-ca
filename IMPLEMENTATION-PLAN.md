@@ -1,5 +1,10 @@
 # Reverb AI Radio — Unified Implementation Plan
 
+> **Status: historical.** Current canon: [`docs/station-vision.md`](docs/station-vision.md)
+> and [`docs/rvbnet-gap-map.md`](docs/rvbnet-gap-map.md). Reverb256 is the human
+> host/artist, not a character. The original five hosts are retained; Lore and
+> Vega join them. The phase notes below are historical.
+
 **Source of truth for design:** `reverb256.github.io/astro-portfolio/DESIGN.md` (v2.0)
 **Shared tokens:** `blog/src/styles/theme.css` (OKLCH, dark only, coral/cyan/violet families)
 **Repo:** `reverb256/radio-reverb256-ca` (public, MIT)
@@ -88,7 +93,7 @@
 
 ## Phase 2 — AI DJ & Cast (deploy what's already built)
 
-**Goal:** Deploy the 5-person cast (Reverb, Null, Fade, Pixel, Proxy) to the live site.
+**Goal:** Deploy the 5-person cast (Reverb256 — human host, not a character — Null, Fade, Pixel, Proxy; Lore and Vega are additional) to the live site.
 
 ### 2.1 Update k3s ConfigMap
 - Update `cluster/addons/radio/radio.yaml` in media-k8s with cast-tagged `playlist.json`
@@ -98,7 +103,7 @@
 
 ### 2.2 Deploy cast display
 - `RadioPlayer.astro` renders cast member name tags below now-playing title
-- Voice-tag color coding: Reverb=default, Null=cyan, Fade=coral, Pixel=pink, Proxy=steel
+- Voice-tag color coding: Reverb256=default, Null=cyan, Fade=coral, Pixel=pink, Proxy=steel
 - Cast renders dynamically on track change via `play()`
 
 ### 2.3 Haven bridge deployment
