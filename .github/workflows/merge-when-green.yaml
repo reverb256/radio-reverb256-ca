@@ -22,6 +22,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
   pull-requests: write
 
 concurrency:
@@ -63,6 +64,7 @@ jobs:
           echo "$LABELS" | grep -q "ready-to-merge" || { echo "No ready-to-merge label"; exit 0; }
 
       - name: Merge PR
+        id: merge
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -73,3 +75,21 @@ jobs:
             -f commit_title="${PR_TITLE} (#${PR_NUM})" \
             -f commit_message="Auto-merged by merge-when-green workflow" \
             --silent && echo "PR #${PR_NUM} merged successfully"
+          echo "merged=true" >> "$GITHUB_OUTPUT"
+
+      # Push and pull_request events raised by GITHUB_TOKEN do not start other
+      # workflows, so pr-automation never sees the merge. Close the issues the
+      # PR says it closes from here, after a confirmed merge.
+      - name: Close issues named in the PR body
+        if: steps.merge.outputs.merged == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PR_NUM=${{ github.event.pull_request.number }}
+          BODY=$(gh pr view "$PR_NUM" --json body --jq .body)
+          echo "$BODY" | grep -oiE '(close[sd]?|fix(e[sd])?|resolve[sd]?)[[:space:]]+#[0-9]+' \
+            | grep -oE '[0-9]+' | sort -u | while read -r ISSUE; do
+              [ "$ISSUE" = "$PR_NUM" ] && continue
+              gh issue close "$ISSUE" --reason completed \
+                && echo "closed #$ISSUE" || echo "could not close #$ISSUE"
+            done
