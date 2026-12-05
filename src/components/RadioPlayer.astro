@@ -1,109 +1,100 @@
 ---
-// RadioPlayer.astro — the audio player: track list, Suno streams, local MP3 fallback.
+// RadioPlayer.astro — the live station.
 //
-// Each track carries a `url` (Suno — streams immediately) and an optional `file`
-// (local MP3 at /tracks/<file>). `url` takes precedence, so the station plays
-// from Suno today and falls back to local MP3s once they are dropped in.
+// Playback is the Icecast mount on the cluster, not per-track Suno URLs. The
+// CloudFront copies of 15 tracks are encrypted and cannot be decoded, so a
+// per-track player lied about being able to play them; a single live stream is
+// both honest and what the station is.
 //
-// The full track list is fetched client-side from /playlist.json so the build
-// never needs to serialize the track data into the page.
+// The track list is still /playlist.json: it is the rotation, not a menu.
+import { STREAM_STATUS_URL, STREAM_URL } from "../lib/site";
 
 interface Props {
-  /** First track for server-rendered now-playing display */
-  first?: {
-    title: string;
-    artist: string;
-    file?: string;
-    url?: string;
-    duration?: string;
-  } | null;
+  first?: { title: string; artist?: string } | null;
 }
 
 const { first = null } = Astro.props;
 const BASE = import.meta.env.BASE_URL;
-
-const firstSrc = first?.url ?? (first?.file ? `${BASE}tracks/${first.file}` : null);
 ---
 
-{
-  first && (
-    <section id="player" class="galaxy-glow rounded-xl border border-border/60 bg-card/30 p-6 sm:p-9">
-      <div class="flex flex-col gap-2 border-b border-border/60 pb-3 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between">
-        <h1 class="font-display text-hero text-foreground uppercase">Radio</h1>
-      </div>
-      <p class="mt-3 text-lead text-muted-foreground max-w-[68ch]">
-        Reverb's AI internet radio station. My tracks only — every song from the two Suno
-        albums, streaming live. No skip, no shuffle — press play and let it run.
-      </p>
-      <a
-        href={`${BASE}lyrics-timer?track=0`}
-        class="inline-flex items-center gap-2 mt-4 text-sm font-mono text-primary hover:text-primary/80 underline underline-offset-4"
-      >
-        Time lyrics →
-      </a>
-      <a
-        href={`${BASE}lyrics-visualizer?track=0`}
-        class="inline-flex items-center gap-2 mt-2 text-sm font-mono text-primary hover:text-primary/80 underline underline-offset-4"
-      >
-        Fluid lyrics visualizer →
-      </a>
+<section
+  id="player"
+  data-status-url={STREAM_STATUS_URL}
+  class="galaxy-glow rounded-xl border border-border/60 bg-card/30 p-6 sm:p-9"
+>
+  <div class="flex flex-wrap items-baseline gap-3 border-b border-border/60 pb-3">
+    <h1 class="font-display text-hero text-foreground uppercase">Radio</h1>
+    <span class="live-badge font-mono text-micro uppercase tracking-wider">● Live</span>
+  </div>
+  <p class="mt-3 text-lead text-muted-foreground max-w-[68ch]">
+    Reverb's AI internet radio station, playing from the cluster. Every track from
+    <em>These Worlds Are Made of Light</em> and <em>GENERATION ZERO</em>, in rotation.
+    One stream, no skip, no shuffle.
+  </p>
+  <div class="flex flex-wrap gap-x-6 gap-y-1 mt-4">
+    <a
+      href={`${BASE}lyrics-timer?track=0`}
+      class="inline-flex items-center gap-2 text-sm font-mono text-primary hover:text-primary/80 underline underline-offset-4"
+    >
+      Time lyrics →
+    </a>
+    <a
+      href={`${BASE}lyrics-visualizer?track=0`}
+      class="inline-flex items-center gap-2 text-sm font-mono text-primary hover:text-primary/80 underline underline-offset-4"
+    >
+      Fluid lyrics visualizer →
+    </a>
+  </div>
 
-      <div class="mt-8 card-glass rounded-lg border border-border/70 p-4 sm:p-5">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-3">
-          <div
-            id="cover"
-            class="w-24 h-24 sm:w-32 sm:h-32 rounded-lg border border-border bg-muted flex items-center justify-center font-mono text-micro text-muted-foreground shrink-0"
-          >
-            📻
-          </div>
-          <div class="flex-1 min-w-0">
-            <h2 id="now-playing" class="font-display text-title text-foreground uppercase">
-              {first.title}
-            </h2>
-            {first.cast && first.cast.length > 0 && (
-              <div id="now-casting" class="flex flex-wrap gap-1 mt-1">
-                {first.cast.map((name) => (
-                  <span
-                    id={`cast-${name.toLowerCase()}`}
-                    class="cast-tag font-mono text-micro px-1.5 py-0.5 rounded border border-border/60"
-                  >
-                    {name}
-                  </span>
-                ))}
-              </div>
-            )}
-            <p id="cover-text" class="font-mono text-small text-muted-foreground">
-              Twenty tracks across <em>These Worlds Are Made of Light</em> and
-              <em>GENERATION ZERO</em>.
-            </p>
-          </div>
-          <div class="flex items-center gap-2">
-            <audio
-              id="audio"
-              controls
-              preload="none"
-              class="w-full sm:w-48"
-              src={firstSrc ?? undefined}
-            ></audio>
-          </div>
-        </div>
+  <div class="mt-8 card-glass rounded-lg border border-border/70 p-4 sm:p-5">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-4">
+      <div
+        id="cover"
+        class="w-24 h-24 sm:w-32 sm:h-32 rounded-lg border border-border bg-muted flex items-center justify-center font-mono text-micro text-muted-foreground shrink-0"
+      >
+        📻
       </div>
-
-      <div class="mt-6">
-        <h2 class="font-mono text-small text-primary uppercase tracking-wider">Tracks</h2>
-        <ul
-          id="track-list"
-          class="mt-3 divide-y divide-border/50 rounded-lg border border-border/60 bg-card/20 overflow-hidden"
-        ></ul>
-        <p class="mt-3 font-mono text-micro text-muted-foreground">
-          Tracks stream from Suno. Local MP3s land at /tracks/&lt;file&gt; when added.
+      <div class="flex-1 min-w-0">
+        <h2 id="now-playing" class="font-display text-title text-foreground uppercase">
+          {first?.title ?? "Live stream"}
+        </h2>
+        <p id="live-status" class="font-mono text-small text-muted-foreground mt-1">
+          Connecting to the stream…
         </p>
       </div>
-    </section>
-  )
-}
+      <div class="flex items-center gap-2">
+        <audio
+          id="audio"
+          controls
+          preload="none"
+          class="w-full sm:w-56"
+          src={STREAM_URL}
+        ></audio>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-6">
+    <h2 class="font-mono text-small text-primary uppercase tracking-wider">In rotation</h2>
+    <ul
+      id="track-list"
+      class="mt-3 divide-y divide-border/50 rounded-lg border border-border/60 bg-card/20 overflow-hidden"
+    ></ul>
+    <p id="list-note" class="mt-3 font-mono text-micro text-muted-foreground">
+      Loading the rotation…
+    </p>
+  </div>
+</section>
 
 <style is:global>
+  .live-badge {
+    color: var(--primary);
+    border: 1px solid var(--primary);
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+    background: color-mix(in oklab, var(--primary) 12%, transparent);
+  }
+
   #track-list {
     list-style: none;
     padding: 0;
@@ -113,15 +104,9 @@ const firstSrc = first?.url ?? (first?.file ? `${BASE}tracks/${first.file}` : nu
   #track-list li {
     padding: 0.6rem 0.75rem;
     border-bottom: 1px solid var(--muted);
-    cursor: pointer;
     display: flex;
     align-items: baseline;
     gap: 0.5rem;
-    transition: background 120ms ease;
-  }
-
-  #track-list li:hover {
-    background: color-mix(in oklab, var(--card) 60%, transparent);
   }
 
   #track-list li strong {
@@ -136,113 +121,127 @@ const firstSrc = first?.url ?? (first?.file ? `${BASE}tracks/${first.file}` : nu
     font-size: var(--text-small);
   }
 
-  #track-list li.now-playing strong {
+  #track-list li.is-current strong {
     color: var(--primary);
   }
 
-  #track-list li.now-playing span {
-    color: var(--primary-foreground);
+  /* Cast tags: who is in the room on a given track. */
+  .cast-tag {
+    display: inline-block;
+    margin-left: 0.35rem;
+    padding: 0 0.35rem;
+    border: 1px solid var(--border);
+    border-radius: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    vertical-align: middle;
   }
-
-  /* Cast tag voice colors */
-  .cast-tag#cast-reverb {
-    color: var(--foreground);
-    border-color: var(--border);
-    background: rgba(255, 255, 255, 0.05);
-  }
-  .cast-tag#cast-null {
-    color: #3db4d0;
-    border-color: #3db4d0;
-    background: rgba(61, 180, 208, 0.1);
-  }
-  .cast-tag#cast-fade {
-    color: #f8697b;
-    border-color: #f8697b;
-    background: rgba(248, 105, 123, 0.1);
-  }
-  .cast-tag#cast-pixel {
-    color: #ec5f72;
-    border-color: #ec5f72;
-    background: rgba(236, 95, 114, 0.1);
-  }
-  .cast-tag#cast-proxy {
-    color: #72a6c2;
-    border-color: #72a6c2;
-    background: rgba(114, 166, 194, 0.1);
-  }
+  .cast-reverb { color: var(--foreground); }
+  .cast-fade { color: #f8697b; border-color: #f8697b; }
+  .cast-null { color: #3db4d0; border-color: #3db4d0; }
+  .cast-pixel { color: #ec5f72; border-color: #ec5f72; }
+  .cast-proxy { color: #72a6c2; border-color: #72a6c2; }
 </style>
 
 <script is:inline>
+  const player = document.getElementById("player");
   const audio = document.getElementById("audio");
   const nowPlaying = document.getElementById("now-playing");
-  const cover = document.getElementById("cover");
-  const coverText = document.getElementById("cover-text");
+  const liveStatus = document.getElementById("live-status");
   const trackList = document.getElementById("track-list");
-  let currentIndex = -1;
-  let tracks = [];
-
+  const listNote = document.getElementById("list-note");
+  const STATUS = player?.dataset.statusUrl;
   const BASE = document.querySelector('meta[name="r256-base"]')?.content || "/";
-
-  fetch(BASE + "playlist.json")
-    .then((r) => r.json())
-    .then((data) => {
-      tracks = data.tracks || data;
-      tracks.forEach((t, i) => {
-        const li = document.createElement("li");
-        li.className =
-          "px-4 py-3 hover:bg-card/30 cursor-pointer transition-colors border-b border-border/40 last:border-0 flex justify-between items-center group";
-        li.innerHTML =
-          '<div class="min-w-0 flex-1"><strong class="block text-foreground font-display text-small uppercase">' +
-          escapeHtml(t.title || t.file) +
-          '</strong><span class="block font-mono text-micro text-muted-foreground mt-0.5">' +
-          escapeHtml(t.artist || "") +
-          " · " +
-          (t.duration || "") +
-          '</span></div>' +
-          '<span class="font-mono text-micro text-muted-foreground/60 group-hover:text-muted-foreground">▶</span>';
-        li.onclick = () => play(i);
-        trackList.appendChild(li);
-      });
-      if (tracks.length) play(0);
-    });
-
-  function play(i) {
-    if (i < 0 || i >= tracks.length) return;
-    currentIndex = i;
-    const t = tracks[i];
-    const src = t.url || (t.file ? BASE + "tracks/" + t.file : null);
-    if (!src) {
-      nowPlaying.textContent = t.title + " — no stream available yet";
-      return;
-    }
-    audio.src = src;
-    audio.play().catch(() => {
-      nowPlaying.textContent = "Autoplay blocked — press play on the player";
-    });
-    nowPlaying.textContent = t.title || t.file;
-    const casting = document.getElementById("now-casting");
-    if (t.cast && t.cast.length > 0) {
-      casting.innerHTML = t.cast
-        .map(
-          (name) =>
-            `<span id="cast-${name.toLowerCase()}" class="cast-tag font-mono text-micro px-1.5 py-0.5 rounded border border-border/60">${name}</span>`
-        )
-        .join("");
-      casting.style.display = "flex";
-    } else {
-      casting.style.display = "none";
-    }
-    coverText.innerHTML =
-      "<strong>" + (t.artist || "Reverb256") + "</strong> · " + (t.title || t.file);
-    trackList.querySelectorAll("li").forEach((li, j) => {
-      li.classList.toggle("bg-card/40", j === i);
-      li.classList.toggle("border-primary/30", j === i);
-    });
-  }
+  let tracks = [];
 
   function escapeHtml(s) {
     const div = document.createElement("div");
     div.textContent = s ?? "";
     return div.innerHTML;
   }
+
+  function renderRotation() {
+    trackList.textContent = "";
+    tracks.forEach((t) => {
+      const li = document.createElement("li");
+      li.className =
+        "px-4 py-3 border-b border-border/40 last:border-0 flex justify-between items-baseline gap-3";
+      const cast = (t.cast || [])
+        .map(
+          (name) =>
+            '<span class="cast-tag cast-' +
+            escapeHtml(name.toLowerCase()) +
+            '" data-cast="' +
+            escapeHtml(name.toLowerCase()) +
+            '">' +
+            escapeHtml(name) +
+            "</span>"
+        )
+        .join("");
+      li.innerHTML =
+        '<span class="min-w-0 flex-1"><strong class="block text-foreground font-display text-small uppercase">' +
+        escapeHtml(t.title || t.file) +
+        '</strong><span class="block font-mono text-micro text-muted-foreground mt-0.5">' +
+        escapeHtml(t.artist || "Reverb256") +
+        (t.duration ? " · " + escapeHtml(t.duration) : "") +
+        cast +
+        "</span></span>";
+      li.dataset.title = (t.title || t.file || "").toLowerCase();
+      trackList.appendChild(li);
+    });
+    listNote.textContent =
+      tracks.length + " tracks in rotation. The stream is continuous; the list is not a menu.";
+  }
+
+  async function refreshNowPlaying() {
+    if (!STATUS) return;
+    try {
+      const response = await fetch(STATUS + "?t=" + Date.now(), { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const data = await response.json();
+      const sources = data?.icestats?.source;
+      const list = Array.isArray(sources) ? sources : sources ? [sources] : [];
+      const show = list.find((s) => s.server_name === "Reverb256 Radio") || list[0];
+      if (!show) {
+        liveStatus.textContent = "The stream is between shows — standby is playing.";
+        return;
+      }
+      const title = String(show.title || show.server_description || "Live stream")
+        .replace(/^reverb256\s*-\s*/i, "")
+        .replace(/^track\s+/i, "");
+      nowPlaying.textContent = title;
+      const listeners = Number(show.listeners || 0);
+      liveStatus.textContent =
+        (listeners === 1 ? "1 listener" : listeners + " listeners") +
+        " · " +
+        (show.server_type || "audio/mpeg");
+      const needle = title.toLowerCase();
+      trackList.querySelectorAll("li").forEach((li) => {
+        li.classList.toggle("is-current", !!needle && li.dataset.title === needle);
+      });
+    } catch {
+      liveStatus.textContent = "Now-playing is unavailable; the audio still plays.";
+    }
+  }
+
+  fetch(BASE + "playlist.json")
+    .then((r) => r.json())
+    .then((data) => {
+      tracks = data.tracks || data || [];
+      if (!tracks.length) {
+        listNote.textContent = "The rotation is empty.";
+        return;
+      }
+      renderRotation();
+    })
+    .catch(() => {
+      listNote.textContent = "The rotation could not be loaded.";
+    });
+
+  refreshNowPlaying();
+  setInterval(refreshNowPlaying, 20000);
+
+  audio?.addEventListener("error", () => {
+    liveStatus.textContent = "The stream did not start. Press play to retry.";
+  });
 </script>
