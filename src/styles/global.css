@@ -375,6 +375,30 @@ main[data-wide="true"] {
   max-width: 72rem;
 }
 
+/* ===== Dashboard mode ===== */
+html[data-dashboard="true"],
+body[data-dashboard="true"] {
+  height: 100%;
+  overflow: hidden;
+}
+
+main[data-dashboard="true"] {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+main[data-dashboard="true"] .station-hero {
+  padding: 1rem 0 0.75rem;
+}
+
+main[data-dashboard="true"] .station-shell {
+  margin-top: 0.5rem;
+}
+
 /* ===== Footer (matches SiteFooter.astro verbatim) ===== */
 footer {
   margin-top: 4rem;

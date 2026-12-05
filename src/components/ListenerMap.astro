@@ -1,0 +1,91 @@
+---
+// ListenerMap.astro — anonymous listener location dots, command-center style.
+// No IPs, no identities: only coarse region dots and a count.
+---
+<section class="listener-map" aria-labelledby="listener-map-title">
+  <header class="listener-map__head">
+    <p class="listener-map__kicker">Listeners</p>
+    <h3 id="listener-map-title" class="listener-map__title">On air right now</h3>
+  </header>
+  <svg
+    class="listener-map__svg"
+    viewBox="0 0 320 160"
+    role="img"
+    aria-label="Anonymous listener locations"
+  >
+    <!-- Simplified world outline -->
+    <path
+      d="M20 80 Q40 60 80 70 T140 75 T200 65 T260 75 T300 80"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="0.5"
+      opacity="0.3"
+    />
+    <path
+      d="M30 90 Q70 100 110 95 T170 100 T230 92 T290 98"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="0.5"
+      opacity="0.3"
+    />
+    <!-- Anonymous dots -->
+    <circle cx="90" cy="70" r="2.5" fill="var(--primary)" opacity="0.8" />
+    <circle cx="150" cy="60" r="2" fill="var(--primary)" opacity="0.6" />
+    <circle cx="210" cy="75" r="3" fill="var(--primary)" opacity="0.9" />
+    <circle cx="260" cy="68" r="1.5" fill="var(--primary)" opacity="0.5" />
+    <circle cx="120" cy="85" r="2" fill="var(--primary)" opacity="0.7" />
+  </svg>
+  <p class="listener-map__note">
+    Anonymous regions only. No IPs, no accounts, no tracking.
+  </p>
+</section>
+
+<style>
+  .listener-map {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--card) 28%, transparent);
+  }
+
+  .listener-map__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .listener-map__kicker {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .listener-map__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    text-transform: uppercase;
+    color: var(--foreground);
+  }
+
+  .listener-map__svg {
+    width: 100%;
+    height: auto;
+    color: var(--muted-foreground);
+  }
+
+  .listener-map__note {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    color: var(--muted-foreground);
+  }
+</style>
+---

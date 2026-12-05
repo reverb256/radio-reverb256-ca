@@ -4,6 +4,7 @@ import RotationList from "./RotationList.astro";
 import StationNav from "./StationNav.astro";
 import TalkRadio from "./TalkRadio.astro";
 import VegaPanel from "./VegaPanel.astro";
+import ListenerMap from "./ListenerMap.astro";
 import { tracks } from "../data/tracks";
 ---
 
@@ -42,6 +43,7 @@ import { tracks } from "../data/tracks";
 
       <RotationList />
       <VegaPanel />
+      <ListenerMap />
     </section>
   </div>
 </div>
@@ -57,10 +59,18 @@ import { tracks } from "../data/tracks";
 <style>
   .station-shell {
     margin-top: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
   }
 
   .station-panels {
     margin-top: 1.25rem;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
   }
 
   .station-panel {
