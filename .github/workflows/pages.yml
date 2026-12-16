@@ -36,7 +36,7 @@ jobs:
           # so ask for main explicitly in that case.
           ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
