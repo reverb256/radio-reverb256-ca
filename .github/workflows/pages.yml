@@ -49,7 +49,7 @@ jobs:
           SITE_URL: https://reverb256.github.io
           BASE_PATH: /radio-reverb256-ca
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
