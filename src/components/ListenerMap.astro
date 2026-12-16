@@ -2,7 +2,7 @@
 import { STREAM_STATUS_URL } from "../lib/site";
 
 // ListenerMap.astro - anonymous listener location surface, command-center style.
-// No IPs, no identities, no accounts: only coarse region dots when a real
+// No identities, no accounts: only coarse region dots when a real
 // anonymous geo feed exists. Until then it shows an honest empty state.
 ---
 <section class="listener-map" aria-labelledby="listener-map-title" data-listener-map data-status-url={STREAM_STATUS_URL}>
@@ -29,7 +29,7 @@ import { STREAM_STATUS_URL } from "../lib/site";
     <g id="listener-dots"></g>
   </svg>
   <p class="listener-map__note" id="listener-map-note">
-    Anonymous regions only. No IPs, no accounts, no tracking. Location feed pending.
+    Listener count only. No accounts, no analytics. Location feed pending.
   </p>
 </section>
 
@@ -55,8 +55,8 @@ import { STREAM_STATUS_URL } from "../lib/site";
       // Do not render fake locations.
       if (dotsEl) dotsEl.innerHTML = '';
       if (noteEl) noteEl.textContent = listeners !== null
-        ? 'Anonymous regions only. No IPs, no accounts, no tracking. Location feed pending.'
-        : 'Anonymous regions only. No IPs, no accounts, no tracking.';
+        ? 'Listener count only. No accounts, no analytics. Location feed pending.'
+        : 'Listener count only. No accounts, no analytics.';
     } catch {
       // leave the honest empty state
     }

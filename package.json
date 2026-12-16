@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "packageManager": "npm@10.5.0",
-  "description": "Reverb's AI internet radio station — my tracks only, streaming locally.",
+  "description": "Reverb's AI internet radio station: my tracks only, streaming locally.",
   "author": "reverb256 <129622142+reverb256@users.noreply.github.com>",
   "license": "MIT",
   "repository": {
@@ -36,5 +36,8 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5"
+  },
+  "engines": {
+    "node": ">=22.23.4"
   }
 }
