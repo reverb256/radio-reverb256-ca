@@ -1,7 +1,7 @@
 {
   "name": "Reverb AI Radio",
   "short_name": "Radio",
-  "description": "Reverb's AI internet radio station — my tracks only, streaming locally.",
+  "description": "Reverb's AI internet radio station: original tracks only, streaming from owned hardware.",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#070c18",
@@ -11,7 +11,11 @@
   "dir": "ltr",
   "scope": ".",
   "id": ".",
-  "categories": ["music", "radio", "entertainment"],
+  "categories": [
+    "music",
+    "radio",
+    "entertainment"
+  ],
   "icons": [
     {
       "src": "icon-32.svg",
@@ -24,14 +28,6 @@
       "sizes": "180x180",
       "type": "image/svg+xml",
       "purpose": "any maskable"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "og/site.svg",
-      "sizes": "1200x630",
-      "type": "image/svg+xml",
-      "label": "Reverb AI Radio player"
     }
   ],
   "related_applications": [],

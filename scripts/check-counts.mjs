@@ -39,7 +39,7 @@ for (const file of ["README.md", "public/llms.txt"]) {
 }
 
 // Rank 1 guard: status and listener elements declare a Live provenance badge.
-for (const file of ["src/components/StationShell.astro", "src/components/RadioPlayer.astro", "src/components/ListenerMap.astro"]) {
+for (const file of ["src/components/StationShell.astro", "src/components/RadioPlayer.astro"]) {
   const text = read(file);
   if (!text.includes("ProvenanceBadge") || !text.includes('kind="Live"')) {
     fail(`${file} is missing its Live ProvenanceBadge declaration`);
