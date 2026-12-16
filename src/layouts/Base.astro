@@ -3,6 +3,13 @@ import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { SITE, SUBSTACK_URL, YOUTUBE_URL, FACEBOOK_URL } from "../lib/site";
 import PWAInstall from "../components/PWAInstall.astro";
+// Self-hosted fonts (Fontsource, OFL-1.1): Vite emits same-origin woff2,
+// so no visitor request goes to Google Fonts. See NOTICE.md.
+import "@fontsource/space-grotesk/500.css";
+import "@fontsource/space-grotesk/700.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource-variable/fraunces/full-italic.css";
 
 interface Props {
   title?: string;
@@ -104,8 +111,6 @@ const websiteSchema = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {/* Base path for inline scripts, which are not rewritten by the bundler. */}
     <meta name="r256-base" content={import.meta.env.BASE_URL} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

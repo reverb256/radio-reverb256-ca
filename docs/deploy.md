@@ -133,3 +133,81 @@ link URLs, because the build would still carry the project base path.
 
 No radio references were found in `sites-k8s` or `haven-k8s` when this
 was written. If a new one appears, add it to this table in the same PR.
+
+## Canonical cutover plan, ready to execute (checked 2026-12-16)
+
+Cloudflare is connected and the current state was verified read-only on
+2026-12-16. No DNS, Pages, or tunnel change was made for this plan.
+
+Verified current state:
+
+- Zone `reverb256.ca` is active on Cloudflare (Free plan).
+- `radio.reverb256.ca` is a proxied CNAME to the cluster tunnel
+  (`66d76492-036b-4177-8fac-8682e0eda37e.cfargotunnel.com`), matching the
+  redirect and stream proxy behaviour described above.
+- A Cloudflare Pages project named `radio` already exists at
+  `radio-3qt.pages.dev`, production branch `main`, output directory
+  `dist`, with no custom domain attached. Its latest deployment is from
+  2026-12-04, so it is stale and must not receive traffic until it builds
+  current `main`. No build command is recorded on the project, which
+  suggests direct upload rather than Git integration.
+- No `stream.reverb256.ca` DNS record exists yet.
+- `public/_headers` already carries security headers for a static host.
+  GitHub Pages ignores that file; Cloudflare Pages honours it, which is
+  one reason the canonical frontend should land on Cloudflare Pages
+  rather than a GitHub Pages custom domain. CSP and HSTS belong in that
+  file once the canonical host is settled, tested against the stream
+  hostname first.
+
+Recommended target: frontend on the existing Cloudflare Pages `radio`
+project at `radio.reverb256.ca`, stream and controller on their own
+tunnel hostname, GitHub Pages kept as a fallback mirror during the move.
+
+Execution order, each step verified before the next:
+
+1. Stream hostname first. Add `stream.reverb256.ca` as a proxied CNAME
+   to the same tunnel, add the tunnel ingress and nginx server name for
+   it in `media-k8s`, and verify `/stream.mp3`, `/standby.mp3`,
+   `/status-json.xsl`, `/api/`, and `/audio/` answer there. Nothing
+   public changes yet.
+2. Rebuild the frontend for the root domain: `SITE_URL` set to
+   `https://radio.reverb256.ca`, no `BASE_PATH`,
+   `PUBLIC_STREAM_URL=https://stream.reverb256.ca/stream.mp3`, and
+   `PUBLIC_STREAM_STATUS_URL=https://stream.reverb256.ca/status-json.xsl`.
+   Decide the Pages deploy mechanism in the same step: connect the
+   Pages project to this repo with build command `npm run build`, or
+   keep direct upload and add a CI deploy job, which needs a Cloudflare
+   API token stored as a repo secret. Git integration is preferred: no
+   token in the repo, preview deployments per PR.
+3. Deploy that build to `radio-3qt.pages.dev` and verify there: player
+   plays from the stream hostname, deep links such as
+   `/lyrics-timer/?track=1` keep path and query, fonts load same-origin,
+   `_headers` security headers are present, playlist shows only
+   owned-hosted tracks.
+4. Attach `radio.reverb256.ca` as a custom domain on the Pages project
+   and change the DNS record from the tunnel CNAME to
+   `radio-3qt.pages.dev`, proxied. This is the only public flip. Keep
+   the old tunnel record value recorded here for rollback:
+   `66d76492-036b-4177-8fac-8682e0eda37e.cfargotunnel.com`.
+5. Verify canonical: root and deep links serve 200 with no redirect to
+   github.io, stream plays, status JSON answers from the stream
+   hostname, og image and canonical URLs name `radio.reverb256.ca`.
+6. Only after a quiet period, delete the redirect nginx and its ArgoCD
+   Application from `media-k8s`, keeping tunnel routes for the stream
+   hostname. Update the ownership map above and the DNS inventory in
+   `homelab-ops` in the same change. Retire or keep the GitHub Pages
+   workflow as a mirror; if kept, it must not claim the canonical host.
+
+Rollback at any point before step 6: point `radio.reverb256.ca` back to
+the tunnel CNAME above. The redirect nginx returns visitors to GitHub
+Pages, and playback keeps working because the stream hostname is
+additive. After step 6, rollback means restoring the nginx Application
+from git history first, then the DNS record.
+
+Interim fix still worth merging: `media-k8s` PR #1130 preserves path and
+query on the redirect, so canonical deep links work before cutover.
+
+Decisions needed before execution: stream hostname name, Pages Git
+integration versus CI direct upload, and whether GitHub Pages stays as a
+mirror or retires. DNS and custom-domain changes are public flips and
+should be scheduled, not bundled into a frontend PR.

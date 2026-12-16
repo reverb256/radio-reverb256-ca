@@ -113,4 +113,4 @@ and DreamCut.
 
 ## Software and font attribution
 
-See NOTICE.md for the full third-party list, license names, and the boundary between MIT licensed code and reserved music, lyrics, artwork, host characters, and station identity. Fonts in use: Space Grotesk, IBM Plex Mono, and Fraunces, each under the SIL Open Font License 1.1, currently loaded from Google Fonts. NIX/FM is credited for inspiration only: no NIX/FM code is copied into this repository, because that project publishes no license granting reuse.
+See NOTICE.md for the full third-party list, license names, and the boundary between MIT licensed code and reserved music, lyrics, artwork, host characters, and station identity. Fonts in use: Space Grotesk, IBM Plex Mono, and Fraunces, each under the SIL Open Font License 1.1, self-hosted via Fontsource, so no visitor request goes to Google. NIX/FM is credited for inspiration only: no NIX/FM code is copied into this repository, because that project publishes no license granting reuse.

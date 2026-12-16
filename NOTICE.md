@@ -13,11 +13,14 @@ their own licenses, listed below.
 
 | Component | Version in package.json | License | Obligation |
 |---|---|---|---|
-| Astro | ^7.4.14 | MIT | Keep copyright and license notices when redistributing |
+| Astro | ^7.5.1 | MIT | Keep copyright and license notices when redistributing |
 | @chenglou/pretext | 1.0.0, pinned exactly | MIT | Keep copyright and license notices when redistributing |
 | clsx | ^2.1.1 | MIT | Keep copyright and license notices when redistributing |
-| tailwind-merge | ^3.7.1 | MIT | Keep copyright and license notices when redistributing |
+| tailwind-merge | ^3.7.3 | MIT | Keep copyright and license notices when redistributing |
 | @tailwindcss/vite and Tailwind CSS (build time) | ^4.3.5 | MIT | Keep copyright and license notices when redistributing |
+| @fontsource/space-grotesk | ^5.3.1 | OFL-1.1 | Keep copyright and license notices; do not sell the font alone |
+| @fontsource/ibm-plex-mono | ^5.3.2 | OFL-1.1 | Keep copyright and license notices; reserved name Plex, see Fonts |
+| @fontsource-variable/fraunces | ^5.3.2 | OFL-1.1 | Keep copyright and license notices; do not sell the font alone |
 
 Transitive dependencies are pinned by package-lock.json. Declared licenses in
 the lockfile include MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD,
@@ -29,12 +32,13 @@ with it.
 ## Fonts
 
 Space Grotesk, IBM Plex Mono, and Fraunces are each licensed under the SIL
-Open Font License 1.1. They are currently loaded from Google Fonts, so a
-visitor browser contacts fonts.googleapis.com and fonts.gstatic.com and
-Google receives the visitor IP address and user agent. Self-hosting the
-unmodified font files, with the OFL text kept alongside them, is the planned
-fix. IBM Plex reserves the name Plex: a modified or subset font file must not
-be redistributed under the reserved name.
+Open Font License 1.1. They are self-hosted through the Fontsource npm
+packages listed above: the build emits same-origin woff2 files, and no
+visitor request goes to Google Fonts, so Google receives no visitor IP
+address or user agent from font loading. The font files are used
+unmodified as shipped by Fontsource, and each package carries its OFL text
+in node_modules. IBM Plex reserves the name Plex: a modified or subset
+font file must not be redistributed under the reserved name.
 
 ## Reference projects
 
@@ -74,3 +78,24 @@ grant webcasting rights, and streaming tracks owned outright needs no SOCAN
 or Re:Sound licence for those tracks. Adding any track not owned outright
 changes that: clear composition and recording rights first, or obtain the
 applicable Canadian licences before broadcast.
+
+## Social card artwork provenance
+
+`public/og/site.jpg` (1200x630) is a rasterisation of `public/og/site.svg`,
+the station social card drawn in this repository. The SVG entered in the
+initial open-source commit on 2026-12-04, and the JPEG was generated from
+it in PR #33 on 2026-12-05 because social platforms do not reliably render
+SVG cards. No third-party artwork, stock image, or external asset is in
+either file: gradients, broadcast bars, and wave lines are the station
+identity material reserved above. Regenerate the JPEG from the SVG if the
+card ever changes, and keep `tests/test_og_card.py` green.
+
+## Software bill of materials
+
+`sbom.cdx.json` is a CycloneDX 1.5 snapshot generated from
+`package-lock.json`. Regenerate it with `npm run sbom` after any dependency
+change. The script generates from the installed tree, so its licenses come
+from installed package metadata; licenses in the committed snapshot are
+listed where the lockfile declares them. Wiring generation into CI as a
+build artifact is the follow-up, blocked on workflow-file write access
+for the integration that opened this change.
