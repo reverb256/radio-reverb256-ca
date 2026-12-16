@@ -1,5 +1,5 @@
 ---
-// RadioPlayer.astro — the live station.
+// RadioPlayer.astro - the live station.
 //
 // Playback is the Icecast mount on the cluster, not per-track Suno URLs. The
 // CloudFront copies of 15 tracks are encrypted and cannot be decoded, so a
@@ -24,7 +24,7 @@ const BASE = import.meta.env.BASE_URL;
 >
   <div class="flex flex-wrap items-baseline gap-2 border-b border-border/60 pb-2">
     <h2 class="font-display text-title text-foreground uppercase">Live stream</h2>
-    <span class="live-badge font-mono text-micro uppercase tracking-wider">● Live</span>
+    <span id="live-badge" class="live-badge font-mono text-micro uppercase tracking-wider">Checking stream</span>
   </div>
   <p class="mt-2 text-small text-muted-foreground max-w-[68ch]">
     Reverb256's AI radio station. One stream, no skip, no shuffle.
@@ -48,21 +48,23 @@ const BASE = import.meta.env.BASE_URL;
     <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
       <div
         id="cover"
+        aria-hidden="true"
         class="w-16 h-16 sm:w-20 sm:h-20 rounded-lg border border-border bg-muted flex items-center justify-center font-mono text-micro text-muted-foreground shrink-0"
       >
         📻
       </div>
       <div class="flex-1 min-w-0">
-        <h2 id="now-playing" class="font-display text-title text-foreground uppercase">
+        <h2 id="now-playing" class="font-display text-title text-foreground uppercase" style="overflow-wrap:anywhere;line-height:1.1">
           {first?.title ?? "Live stream"}
         </h2>
-        <p id="live-status" class="font-mono text-small text-muted-foreground mt-1">
+        <p id="live-status" class="font-mono text-small text-muted-foreground mt-1" role="status" aria-live="polite">
           Connecting to the stream…
         </p>
       </div>
       <div class="flex items-center gap-2">
         <audio
           id="audio"
+          aria-label="Play the live Reverb256 radio stream"
           controls
           preload="none"
           class="w-full sm:w-56"
@@ -131,13 +133,14 @@ const BASE = import.meta.env.BASE_URL;
   .cast-proxy { color: #72a6c2; border-color: #72a6c2; }
 </style>
 
-<script is:inline>
+<script>
   document.addEventListener("DOMContentLoaded", () => {
   const player = document.getElementById("player");
   const audio = document.getElementById("audio");
   const nowPlaying = document.getElementById("now-playing");
   const liveStatus = document.getElementById("live-status");
   const trackList = document.getElementById("track-list");
+  const liveBadge = document.getElementById("live-badge");
   const listNote = document.getElementById("list-note");
   const STATUS = player?.dataset.statusUrl;
   const BASE = document.querySelector('meta[name="r256-base"]')?.content || "/";
@@ -150,6 +153,7 @@ const BASE = import.meta.env.BASE_URL;
   }
 
   function renderRotation() {
+    if (!trackList || !listNote) return;
     trackList.textContent = "";
     tracks.forEach((t) => {
       const li = document.createElement("li");
@@ -182,6 +186,45 @@ const BASE = import.meta.env.BASE_URL;
       tracks.length + " tracks in rotation. The stream is continuous; the list is not a menu.";
   }
 
+
+  // Pretext earns its place here and only here on this page: the now-playing
+  // title must fit a fixed-height panel at any resolution without scroll,
+  // overflow, or DOM measurement loops. prepare() measures once per title,
+  // layout() is pure arithmetic per candidate size. CSS clamp() cannot know
+  // whether a specific title wraps to two lines at a specific width.
+  // Everywhere else on the station, clamp() and container-relative units
+  // already solve the problem, so Pretext is not used there.
+  let pretext = null;
+  async function fitTitle() {
+    if (!nowPlaying) return;
+    const width = nowPlaying.clientWidth;
+    if (!width) return;
+    try {
+      const text = nowPlaying.textContent || "";
+      // Measure only after the display font is in, or fallback widths get
+      // cached. Timeout keeps the CSS size if the font never arrives.
+      await Promise.race([
+        document.fonts.load('700 30px "Space Grotesk"', text),
+        new Promise((resolve) => setTimeout(resolve, 800)),
+      ]);
+      pretext ??= await import("@chenglou/pretext");
+      for (const size of [30, 26, 22, 19, 16]) {
+        const prepared = pretext.prepare(text, `700 ${size}px "Space Grotesk"`);
+        // 2px safety margin: canvas measurement can differ from DOM paint
+        // by a hair, and the CSS clamp stays as backstop.
+        const { lineCount } = pretext.layout(prepared, width - 2, size * 1.1);
+        if (lineCount <= 2) {
+          nowPlaying.style.fontSize = size + "px";
+          return;
+        }
+      }
+      nowPlaying.style.fontSize = "16px";
+    } catch {
+      nowPlaying.style.fontSize = "";
+    }
+  }
+  addEventListener("resize", fitTitle);
+
   async function refreshNowPlaying() {
     if (!STATUS) return;
     try {
@@ -195,39 +238,47 @@ const BASE = import.meta.env.BASE_URL;
         // The standby mount is live but the show source is not: say that,
         // instead of presenting Icecast's "Unspecified description".
         nowPlaying.textContent = "Standby";
-        liveStatus.textContent = "The stream is between shows — standby is playing.";
+        fitTitle();
+        liveStatus.textContent = "The stream is between shows. Standby is playing.";
+        if (liveBadge) liveBadge.textContent = "Standby";
         return;
       }
+      if (liveBadge) liveBadge.textContent = "● Live";
       const title = String(show.title || show.server_description || "Live stream")
         .replace(/^reverb256\s*-\s*/i, "")
         .replace(/^track\s+/i, "");
       nowPlaying.textContent = title;
+      fitTitle();
       const listeners = Number(show.listeners || 0);
       liveStatus.textContent =
         (listeners === 1 ? "1 listener" : listeners + " listeners") +
         " · " +
         (show.server_type || "audio/mpeg");
       const needle = title.toLowerCase();
-      trackList.querySelectorAll("li").forEach((li) => {
+      trackList?.querySelectorAll("li").forEach((li) => {
         li.classList.toggle("is-current", !!needle && li.dataset.title === needle);
       });
     } catch {
       liveStatus.textContent = "Now-playing is unavailable; the audio still plays.";
+      if (liveBadge) liveBadge.textContent = "Stream status unknown";
     }
   }
 
   fetch(BASE + "playlist.json")
-    .then((r) => r.json())
+    .then((r) => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    })
     .then((data) => {
       tracks = data.tracks || data || [];
       if (!tracks.length) {
-        listNote.textContent = "The rotation is empty.";
+        if (listNote) listNote.textContent = "The rotation is empty.";
         return;
       }
       renderRotation();
     })
     .catch(() => {
-      listNote.textContent = "The rotation could not be loaded.";
+      if (listNote) listNote.textContent = "The rotation could not be loaded.";
     });
 
   refreshNowPlaying();

@@ -9,16 +9,17 @@ import { tracks } from "../data/tracks";
 ---
 
 <div class="cc" data-station-shell>
+  <canvas class="cc__sky" data-sky aria-hidden="true"></canvas>
   <!-- Top bar -->
   <header class="cc__topbar">
     <div class="cc__brand">
-      <span class="cc__brand-mark">RVB/NET</span>
+      <h1 class="cc__brand-mark">RVB/NET</h1>
       <span class="cc__brand-tag">command center</span>
     </div>
     <StationNav />
     <div class="cc__status" aria-label="Station status">
       <span class="cc__live-dot" aria-hidden="true"></span>
-      <span class="cc__live-label">ON AIR</span>
+      <span class="cc__live-label">STREAM</span>
       <span class="cc__live-meta">radio.reverb256.ca</span>
     </div>
   </header>
@@ -78,7 +79,75 @@ import { tracks } from "../data/tracks";
     [data-station-panel][hidden] {
       display: block !important;
     }
-  </style>
+  
+  /* Single viewport station: no page scroll at any size. Panels clip,
+     secondary surfaces shrink or hide as height disappears. */
+  .cc {
+    position: relative;
+    isolation: isolate;
+    height: 100%;
+    max-height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background:
+      radial-gradient(60rem 28rem at 85% -10%, oklch(0.716 0.1102 216.85 / 0.16), transparent 65%),
+      radial-gradient(50rem 24rem at 5% 110%, oklch(0.6699 0.1743 15.01 / 0.14), transparent 65%),
+      linear-gradient(180deg, oklch(0.12 0.03 265), var(--background) 55%, oklch(0.18 0.045 280));
+  }
+  .cc__sky {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .cc__topbar, .cc__grid { position: relative; z-index: 1; }
+  .cc__grid {
+    gap: clamp(0.4rem, 1.2vmin, 0.75rem);
+    padding: clamp(0.4rem, 1.2vmin, 0.75rem);
+  }
+  .cc__panel, .cc__section, .cc__section-body { overflow: hidden; }
+  .cc__panel {
+    padding: clamp(0.5rem, 1.4vmin, 0.85rem);
+    background: color-mix(in oklab, var(--card) 32%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  .cc__title { font-size: clamp(1.15rem, 0.9rem + 2.2vmin, 2rem); }
+  .cc__brand-mark { font-size: clamp(1.05rem, 0.85rem + 1.6vmin, 1.5rem); }
+
+  @media (max-width: 1100px) {
+    .cc__grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-rows: minmax(0,1.15fr) minmax(0,0.85fr); }
+    .cc__col--right { grid-column: 1 / -1; }
+  }
+  @media (max-width: 800px) {
+    .cc { height: 100%; overflow: hidden; }
+    .cc__topbar { grid-template-columns: auto 1fr auto; justify-items: stretch; padding: 0.4rem 0.6rem; gap: 0.5rem; }
+    .cc__brand-tag, .cc__live-meta { display: none; }
+    .cc__grid {
+      grid-template-columns: minmax(0,1fr) minmax(0,0.85fr);
+      grid-template-rows: minmax(0,1fr) minmax(0,0.9fr);
+      overflow: hidden;
+    }
+    .cc__col { overflow: hidden; }
+    .cc__panel, .cc__section { overflow: hidden; }
+    .cc__panel--map { display: none; }
+  }
+  @media (max-height: 620px) {
+    .cc__panel--map { display: none; }
+    .cc__sub { display: none; }
+    .cc__section-head { margin-bottom: 0.25rem; padding-bottom: 0.25rem; }
+  }
+  @media (max-height: 460px) {
+    .cc__brand-tag, .cc__live-meta, .cc__kicker { display: none; }
+    .cc__topbar { padding-block: 0.3rem; }
+    .cc__grid { padding-block: 0.35rem; }
+  }
+  @media (max-aspect-ratio: 3/4) {
+    .cc__grid { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1.05fr) minmax(0,0.75fr) minmax(0,1fr); }
+    .cc__col--right { grid-column: auto; }
+  }
+</style>
 </noscript>
 
 <style>
@@ -111,6 +180,7 @@ import { tracks } from "../data/tracks";
   }
 
   .cc__brand-mark {
+    margin: 0;
     font-family: var(--font-display);
     font-size: 1.5rem;
     line-height: 1;
@@ -415,5 +485,70 @@ import { tracks } from "../data/tracks";
     if (initial === "talk-radio" || initial === "music") {
       show(initial, false);
     }
+  }
+
+  // Night sky: stars, the Lyra asterism with Vega bright, and a slow signal
+  // waveform along the horizon. Canvas only, capped pixel ratio, paused when
+  // hidden, one static frame under reduced motion. No audio graph: routing
+  // the stream through WebAudio risks silence when the page origin differs
+  // from the stream origin, so the waveform is a signal motif, not a meter.
+  const sky = document.querySelector("[data-sky]");
+  if (sky instanceof HTMLCanvasElement) {
+    const ctx = sky.getContext("2d");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let stars = [];
+    let raf = 0;
+    const resize = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      sky.width = Math.floor(sky.clientWidth * dpr);
+      sky.height = Math.floor(sky.clientHeight * dpr);
+      const count = Math.min(220, Math.floor(sky.clientWidth * sky.clientHeight / 9000));
+      stars = Array.from({ length: count }, (_, i) => ({
+        x: ((i * 2654435761) % 1000) / 1000,
+        y: ((i * 40503) % 1000) / 1000,
+        r: 0.5 + ((i * 97) % 10) / 8,
+        p: (i % 17) / 17,
+      }));
+    };
+    const lyra = [[0.86,0.14],[0.83,0.2],[0.8,0.27],[0.84,0.3],[0.88,0.24]];
+    const draw = (t) => {
+      if (!ctx) return;
+      const w = sky.width, h = sky.height;
+      ctx.clearRect(0, 0, w, h);
+      for (const st of stars) {
+        const tw = reduced ? 0.75 : 0.55 + 0.45 * Math.sin(t / 1400 + st.p * 6.28);
+        ctx.globalAlpha = 0.25 + 0.55 * tw;
+        ctx.fillStyle = "#dbeafe";
+        ctx.beginPath(); ctx.arc(st.x * w, st.y * h, st.r, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 0.5; ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 1;
+      ctx.beginPath();
+      lyra.forEach(([x,y], i) => i ? ctx.lineTo(x*w, y*h) : ctx.moveTo(x*w, y*h));
+      ctx.closePath(); ctx.stroke();
+      const [vx, vy] = lyra[0];
+      const glow = ctx.createRadialGradient(vx*w, vy*h, 0, vx*w, vy*h, 42);
+      glow.addColorStop(0, "rgba(186,230,253,0.95)");
+      glow.addColorStop(0.25, "rgba(125,211,252,0.35)");
+      glow.addColorStop(1, "rgba(125,211,252,0)");
+      ctx.globalAlpha = 1; ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(vx*w, vy*h, 42, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = "rgba(248,105,123,0.55)"; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 6) {
+        const env = Math.sin((x / w) * Math.PI);
+        const y = h * 0.965 + Math.sin(x / 46 + (reduced ? 0 : t / 900)) * 7 * env
+          + Math.sin(x / 13 - (reduced ? 0 : t / 620)) * 2.5 * env;
+        x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.stroke(); ctx.globalAlpha = 1;
+    };
+    const loop = (t) => { draw(t); raf = requestAnimationFrame(loop); };
+    resize(); draw(0);
+    if (!reduced) raf = requestAnimationFrame(loop);
+    addEventListener("resize", () => { resize(); draw(performance.now()); });
+    document.addEventListener("visibilitychange", () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden && !reduced) raf = requestAnimationFrame(loop);
+    });
   }
 </script>

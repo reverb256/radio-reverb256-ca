@@ -4,7 +4,7 @@ import StationShell from "../components/StationShell.astro";
 import { tracks } from "../data/tracks";
 import { SITE } from "../lib/site";
 
-const trackList = tracks.map((t) => {
+const trackList = tracks.map((t, index) => {
   const parts = (t.duration || "0:00").split(":");
   const seconds = parseInt(parts[0]) * 60 + parseInt(parts[1] || "0");
   return {
@@ -16,7 +16,7 @@ const trackList = tracks.map((t) => {
     },
     inAlbum: {
       "@type": "MusicAlbum",
-      name: t.album,
+      name: index < 12 ? "These Worlds Are Made of Light" : "GENERATION ZERO",
     },
     duration: "PT" + seconds + "S",
     url: t.url,
@@ -27,7 +27,7 @@ const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "MusicPlaylist",
-    name: "RVB/NET — Talk Radio / Music",
+    name: "RVB/NET: Talk Radio / Music",
     description:
       "Talk radio and music from Reverb256. One live stream, two ways in.",
     url: SITE.url,
@@ -39,7 +39,7 @@ const jsonLd = [
 
 <Base
   title="Talk Radio / Music"
-  description="RVB/NET — talk radio and music from Reverb256. One live stream, two ways in."
+  description="RVB/NET: talk radio and music from Reverb256. One live stream, two ways in."
   jsonLd={jsonLd}
   wide
   dashboard
@@ -52,8 +52,10 @@ const jsonLd = [
   /* Command center: no page scroll, everything in viewport */
   html[data-dashboard="true"],
   body[data-dashboard="true"] {
-    height: 100%;
+    height: 100svh;
+    height: 100dvh;
     overflow: hidden;
+    overscroll-behavior: none;
     margin: 0;
     padding: 0;
   }

@@ -1,7 +1,24 @@
 @import "tailwindcss";
 @import "./theme.css";
 
-@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fira+Code:wght@400;500&family=Inter:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap");
+
+/* Radio type pairing: Space Grotesk carries the station voice, system sans
+   carries body text at zero download cost, IBM Plex Mono is the equipment
+   label, Fraunces italic is Vega only. Overrides the shared theme names
+   without touching the mirrored theme.css. */
+:root {
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  --font-vega: "Fraunces", Georgia, serif;
+}
+.vega-title {
+  font-family: var(--font-vega);
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0;
+}
 
 @layer base {
   * {
@@ -63,7 +80,7 @@
     color: var(--foreground);
   }
 
-  /* Skip link — matches the main site. */
+  /* Skip link - matches the main site. */
   .skip-link {
     position: absolute;
     top: 0.5rem;
@@ -87,7 +104,7 @@
     outline-offset: 2px;
   }
 
-  /* Galaxy glow backdrop — matches the main site. */
+  /* Galaxy glow backdrop - matches the main site. */
   .galaxy-glow {
     background-image: radial-gradient(
         70rem 22rem at 8% -55%,

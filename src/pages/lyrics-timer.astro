@@ -1,12 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
 
-const trackIndexRaw = Astro.url.searchParams.get("track") ?? "";
-const trackIndex = trackIndexRaw ? Number(trackIndexRaw) : -1;
 
 ---
-<Base title="Lyrics Timer" description="Time lyrics line by line — hold SPACE at start, release at end." bare>
-  <div id="lyrics-timer-app" data-track-index={trackIndex}>
+<Base title="Lyrics Timer" description="Time lyrics line by line: hold SPACE at start, release at end." bare>
+  <div id="lyrics-timer-app">
     <div id="lyrics-timer-shell">Loading…</div>
   </div>
 </Base>
@@ -16,7 +14,7 @@ const trackIndex = trackIndexRaw ? Number(trackIndexRaw) : -1;
     const APP = document.getElementById("lyrics-timer-app");
     if (!APP) return;
 
-    const TRACK_INDEX = Number(APP.dataset.trackIndex);
+    const TRACK_INDEX = Number(new URLSearchParams(location.search).get("track") ?? -1);
     if (Number.isNaN(TRACK_INDEX) || TRACK_INDEX < 0) {
       APP.innerHTML = `
         <div style="max-width:720px;margin:4rem auto;padding:2rem;text-align:center;font-family:monospace;">
@@ -67,7 +65,7 @@ const trackIndex = trackIndexRaw ? Number(trackIndexRaw) : -1;
           <span id="progress-text" class="progress-text">0 / 0 lines timed</span>
         </div>
         <div class="timer-stage">
-          <div id="current-line" class="line-display">—</div>
+          <div id="current-line" class="line-display">-</div>
           <div id="line-timestamp" class="line-timestamp">0.00s</div>
           <div class="timer-hint">Hold SPACE at line start → Release SPACE at line end</div>
         </div>
@@ -110,7 +108,7 @@ const trackIndex = trackIndexRaw ? Number(trackIndexRaw) : -1;
         }
         const track = tracks[TRACK_INDEX];
         els.title.textContent = track.title;
-        els.artist.textContent = track.artist + " — " + (track.album || "");
+        els.artist.textContent = track.artist + " - " + (track.album || "");
         lyrics = (track.lyrics || []).map((l) => l.l);
         timed = (track.lyrics || []).map((l) => ({ l: l.l, t: l.t, e: l.e }));
         currentLineIdx = 0;
@@ -125,7 +123,7 @@ const trackIndex = trackIndexRaw ? Number(trackIndexRaw) : -1;
     function render() {
       const total = lyrics.length;
       if (total === 0) {
-        els.currentLine.textContent = "No lyrics yet — add lines below.";
+        els.currentLine.textContent = "No lyrics yet - add lines below.";
         els.lineTimestamp.textContent = "";
         els.progressBar.style.width = "0%";
         els.progressText.textContent = "No lines to time";
@@ -150,7 +148,7 @@ const trackIndex = trackIndexRaw ? Number(trackIndexRaw) : -1;
       els.currentLine.textContent = line;
       els.lineTimestamp.textContent = existing
         ? `${existing.t.toFixed(2)}s → ${(existing.e ?? existing.t).toFixed(2)}s`
-        : "—";
+        : "-";
 
       const pct = (currentLineIdx / total) * 100;
       els.progressBar.style.width = pct + "%";
@@ -174,7 +172,7 @@ const trackIndex = trackIndexRaw ? Number(trackIndexRaw) : -1;
           <span class="line-text">${escapeHtml(line)}</span>
           ${t && t.t
             ? `<span class="line-times">${t.t.toFixed(2)}s → ${(t.e ?? t.t).toFixed(2)}s</span>`
-            : '<span class="line-times pending">—</span>'
+            : '<span class="line-times pending">-</span>'
           }
         `;
         div.onclick = () => {
