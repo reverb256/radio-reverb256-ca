@@ -16,7 +16,7 @@ import Base from "../layouts/Base.astro";
           <p id="track-artist"></p>
         </div>
 
-        <canvas id="viz-canvas"></canvas>
+        <canvas id="viz-canvas" role="img" aria-label="Animated lyrics for the selected track">Animated lyrics for the selected track. Timed lyrics also appear in playlist.json.</canvas>
 
         <div class="viz-controls">
           <audio id="viz-audio" controls aria-label="Play the selected track"></audio>
@@ -29,7 +29,9 @@ import Base from "../layouts/Base.astro";
   </div>
 </Base>
 
-<script is:inline>
+<script>
+  import { prepare, layout } from "@chenglou/pretext";
+
   (function () {
     const APP = document.getElementById("lyrics-visualizer");
     if (!APP) return;
@@ -39,22 +41,11 @@ import Base from "../layouts/Base.astro";
     document.getElementById("viz-empty")?.setAttribute("hidden", "");
     document.getElementById("viz-app")?.removeAttribute("hidden");
 
-    // Load Pretext from CDN
-    const pretextScript = document.createElement("script");
-    pretextScript.src = "https://esm.sh/@chenglou/pretext";
-    document.head.appendChild(pretextScript);
+    // Pretext is bundled from the pinned npm dependency in package.json.
+    // No CDN script is loaded at runtime.
+    runVisualizer();
 
-    pretextScript.onload = () => {
-      const pretext = window.prebundle || window.pretext;
-      if (!pretext) {
-        APP.innerHTML = "<p>Pretext failed to load.</p>";
-        return;
-      }
-      runVisualizer(pretext);
-    };
-
-    function runVisualizer(pretext) {
-      const { prepare, layout } = pretext;
+    function runVisualizer() {
 
       let tracks = [];
       let lyrics = [];
