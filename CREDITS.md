@@ -108,3 +108,9 @@ and DreamCut.
 ---
 
 **Station identity:** All tracks are Reverb's own Suno catalogue (TWAML, GENERATION ZERO, The Human is the Voice, Tenant in the State OS, A Neural Network), officially unlocked and downloaded. No external catalogue. No cloud LLM/TTS/image API in the on-air pipeline.
+
+---
+
+## Software and font attribution
+
+See NOTICE.md for the full third-party list, license names, and the boundary between MIT licensed code and reserved music, lyrics, artwork, host characters, and station identity. Fonts in use: Space Grotesk, IBM Plex Mono, and Fraunces, each under the SIL Open Font License 1.1, currently loaded from Google Fonts. NIX/FM is credited for inspiration only: no NIX/FM code is copied into this repository, because that project publishes no license granting reuse.
