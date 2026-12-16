@@ -4,7 +4,6 @@ import RotationList from "./RotationList.astro";
 import StationNav from "./StationNav.astro";
 import TalkRadio from "./TalkRadio.astro";
 import VegaPanel from "./VegaPanel.astro";
-import ListenerMap from "./ListenerMap.astro";
 import ProvenanceBadge from "./ProvenanceBadge.astro";
 import { tracks } from "../data/tracks";
 ---
@@ -34,13 +33,10 @@ import { tracks } from "../data/tracks";
 
   <!-- Command grid: fits in remaining viewport -->
   <div class="cc__grid">
-    <!-- Left: player + listener map -->
+    <!-- Left: player -->
     <div class="cc__col cc__col--left">
       <div class="cc__panel cc__panel--player">
         <RadioPlayer first={tracks[0] ?? null} />
-      </div>
-      <div class="cc__panel cc__panel--map">
-        <ListenerMap />
       </div>
     </div>
 
@@ -232,10 +228,6 @@ import { tracks } from "../data/tracks";
     flex: 1 1 auto;
   }
 
-  .cc__panel--map {
-    flex: 0 0 auto;
-    overflow: hidden;
-  }
 
   .cc__panel--rotation {
     flex: 1 1 auto;
@@ -415,10 +407,9 @@ import { tracks } from "../data/tracks";
     .cc__grid{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) minmax(0,0.75fr);overflow:hidden;}
     .cc__col--mid{display:none;} /* rotation yields to player on phones, list stays in DOM */
     .cc__col--right{grid-column:auto;}
-    .cc__panel--map{display:none;}
     .cc__sub{display:none;}
   }
-  @media (max-height:620px){ .cc__panel--map{display:none;} .cc__sub{display:none;} }
+  @media (max-height:620px){ .cc__sub{display:none;} }
   @media (max-height:460px){ .cc__brand-tag,.cc__live-meta,.cc__kicker,.cc__constellation{display:none;} }
   @media (prefers-reduced-motion:reduce){ .cc__live-dot{animation:none;} }
 

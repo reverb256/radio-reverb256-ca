@@ -35,8 +35,8 @@ const BASE_URL = import.meta.env.BASE_URL;
 
 export const SITE = {
   url: import.meta.env.SITE,
-  title: "Reverb256",
-  description: "Writing, music and projects by Reverb on sovereignty, signal, and building a life you own.",
+  title: "Reverb AI Radio",
+  description: "Reverb AI Radio: original tracks by Reverb, streaming from owned hardware in Canada. Live rotation, Vega selects, no borrowed hits.",
   lang: "en",
   locale: "en_CA",
   email: "hey@reverb256.ca",
