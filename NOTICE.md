@@ -94,7 +94,8 @@ card ever changes, and keep `tests/test_og_card.py` green.
 
 `sbom.cdx.json` is a CycloneDX 1.5 snapshot generated from
 `package-lock.json`. Regenerate it with `npm run sbom` after any dependency
-change; CI also generates an SBOM from the installed tree on every check
-run and uploads it as a build artifact. Licenses in the committed snapshot
-are listed where the lockfile declares them; the CI-generated SBOM fills
-licenses from installed package metadata.
+change. The script generates from the installed tree, so its licenses come
+from installed package metadata; licenses in the committed snapshot are
+listed where the lockfile declares them. Wiring generation into CI as a
+build artifact is the follow-up, blocked on workflow-file write access
+for the integration that opened this change.
