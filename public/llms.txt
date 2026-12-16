@@ -1,6 +1,6 @@
 # Reverb AI Radio
 
-> Reverb's AI internet radio station — talk radio, the catalogue, and Vega's selections.
+> Reverb's AI internet radio station - talk radio, the catalogue, and Vega's selections.
 
 ## Station
 - [Home](/): Talk Radio / Music shell, live player, rotation, now playing
@@ -8,7 +8,7 @@
 - [Hosts](/#talk-radio): Reverb256 (human), Null, Fade, Pixel, Proxy, Lore; Vega on Music
 - [Music](/#music): The live rotation and Vega's set links
 - [Vega's links](/#vega-set): Requests, dedications, the released catalogue, SHEVIRAT.EXE
-- [Playlist](/playlist.json): All 20 tracks with audio URLs (machine-readable JSON)
+- [Playlist](/playlist.json): Owned-hosted tracks with audio URLs (machine-readable JSON)
 - [Tracks](/tracks/): Local MP3 drop-in directory
 
 ## People
@@ -24,16 +24,16 @@
 - [VRChat](https://vrchat.com/home/user/usr_bddf1b9a-608f-4507-a01e-ed4f91638524): VRChat profile
 
 ## Technology
-- Built with [Astro](https://astro.build/) — static site with small player and section-tab scripts
+- Built with [Astro](https://astro.build/) - static site with small player and section-tab scripts
 - Deployed via [ArgoCD](https://argo-cd.readthedocs.io/) on k3s (media-k8s)
-- Stream source: [Suno](https://suno.com) CDN (officially unlocked, downloaded tracks)
+- Stream source: local cluster playout and owned hosting only. No direct Suno streaming.
 - Local fallback: `/tracks/*.mp3` (drop-in MP3s)
 - Lyrics visualizer: [Pretext](https://github.com/chenglou/pretext) (DOM-free text layout)
 
 ## Inspiration
-- [SUB/WAVE](https://github.com/perminder-klair/subwave) — agentic AI DJ, personal internet radio
-- [NIX/FM](https://github.com/nixfred/NixFM) — 24/7 local-AI talk radio
-- [MengTo](https://github.com/MengTo) — design/code education, single-file Three.js, agent skills
+- [SUB/WAVE](https://github.com/perminder-klair/subwave) - agentic AI DJ, personal internet radio
+- [NIX/FM](https://github.com/nixfred/NixFM) - 24/7 local-AI talk radio
+- [MengTo](https://github.com/MengTo) - design/code education, single-file Three.js, agent skills
 
 ## Agent Access
 This site is AI-agent friendly. Every page has a markdown alternate:
@@ -44,6 +44,6 @@ This site is AI-agent friendly. Every page has a markdown alternate:
 - [`/site.webmanifest`](site.webmanifest): PWA manifest for installable bookmark
 
 ## Content Policy
-- All tracks are Reverb's own Suno catalogue (officially unlocked and downloaded)
+- Rotation tracks are Reverb's own catalogue, served from owned hosting
 - No cloud LLM, TTS, or image API in the on-air pipeline
 - Everything local or self-served

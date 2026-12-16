@@ -1,40 +1,24 @@
-# Reverb AI Radio — Full Context
+# Reverb AI Radio - Full Context
 
-> Reverb's AI internet radio station — talk radio, the catalogue, and Vega's selections.
+> Reverb's AI internet radio station - talk radio, the catalogue, and Vega's selections.
 
 ## Station
 
 Home page: https://radio.reverb256.ca/
-The page is a Talk Radio / Music shell. A single live player stays at the top; the section toggle changes the editorial panel below it. Talk Radio carries the show slate, the original five hosts (Reverb256 is the human host, not a character) plus Lore, and a listener signal link. Music carries the 20-track rotation and Vega's first station links — the Vega Set, requests, dedications, the released catalogue, SHEVIRAT.EXE, and the liner notes.
+The page is a Talk Radio / Music shell. A single live player stays at the top; the section toggle changes the editorial panel below it. Talk Radio carries the show slate, the original five hosts (Reverb256 is the human host, not a character) plus Lore, and a listener signal link. Music carries the owned-hosted rotation and Vega's first station links - the Vega Set, requests, dedications, the released catalogue, SHEVIRAT.EXE, and the liner notes.
 
-The player loads /playlist.json client-side and renders 20 tracks. Each track has a `url` (Suno CDN m4a, streams immediately) and an optional `file` (local MP3 at /tracks/<file>). No autoplay — press play to start.
+The player loads /playlist.json client-side and renders the owned-hosted rotation. Each track has a `url` on reverb256.ca and an optional `file` (local MP3 at /tracks/<file>). Direct Suno streaming was cut on 2026-12-16. No autoplay, press play to start.
 
-## Playlist (all 20 tracks)
+## Playlist (owned-hosted rotation)
 
-These Worlds Are Made of Light — Reverb256 — These Worlds Are Made of Light — 3:52
-Open Space of Making — Reverb256 — These Worlds Are Made of Light — 3:58
-Take My Hand — Reverb256 — These Worlds Are Made of Light — 4:07
-The Faraway Becomes a Home — Reverb256 — These Worlds Are Made of Light — 4:54
-FULL SEND!!! ~Speed Run Climax~ — Reverb256 — These Worlds Are Made of Light — 3:54
-Small Forever — Reverb256 — These Worlds Are Made of Light — 3:45
-Pocket Universe — Reverb256 — These Worlds Are Made of Light — 5:49
-Pocket Universe ~Golden Hour~ — Reverb256 — These Worlds Are Made of Light — 3:49
-Sincerely — Reverb256 — These Worlds Are Made of Light — 5:13
-Endless Virtual Marathon — Reverb256 — These Worlds Are Made of Light — 4:55
-The Open Door Is You — Reverb256 — These Worlds Are Made of Light — 5:44
-A Room of Light — Reverb256 — These Worlds Are Made of Light — 4:19
-[0x00] Epoch Reset — Reverb256 — GENERATION ZERO — 4:23
-[0x01] Idle Overhead — Reverb256 — GENERATION ZERO — 3:21
-[0x02] Bypass the Gate — Reverb256 — GENERATION ZERO — 3:16
-[0x03] Reality Engine — Reverb256 — GENERATION ZERO — 4:41
-[0x04] 127.0.0.1 (The Airgap Protocol) — Reverb256 — GENERATION ZERO — 5:02
-[0x05] Total Refactor — Reverb256 — GENERATION ZERO — 4:14
-[0x06] Collapse the Wave — Reverb256 — GENERATION ZERO — 4:57
-[0x07] Base Commit 0000000 — Reverb256 — GENERATION ZERO — 4:35
+Open Space of Making - Reverb256 - These Worlds Are Made of Light - 3:58
+The Faraway Becomes a Home - Reverb256 - These Worlds Are Made of Light - 4:54
+Pocket Universe - Reverb256 - These Worlds Are Made of Light - 5:49
+[0x00] Epoch Reset - Reverb256 - GENERATION ZERO - 4:23
 
 ## People
 
-Reverb — Station owner, creative director. https://reverb256.ca/about/
+Reverb - Station owner, creative director. https://reverb256.ca/about/
 
 ## Platforms
 
@@ -50,12 +34,12 @@ Portfolio: https://reverb256.dev
 
 Static site: Astro (build output in dist/)
 Deploy: ArgoCD on k3s (media-k8s), nginx:alpine, Cloudflare tunnel
-Audio: Suno CDN m4a URLs + local /tracks/*.mp3 fallback
+Audio: owned hosting at reverb256.ca/audio plus local cluster playout. No direct Suno streaming.
 PWA: /site.webmanifest (installable bookmark)
 Agent access: /llms.txt, /llms-full.txt, /robots.txt, .md suffix, Accept: text/markdown
 
 ## Content Policy
 
-All tracks are Reverb's own Suno catalogue (officially unlocked and downloaded).
+Rotation tracks are Reverb's own catalogue, served from owned hosting.
 No cloud LLM, TTS, or image API in the on-air pipeline.
 Everything local or self-served.
