@@ -1,10 +1,9 @@
 ---
 // RadioPlayer.astro - the live station.
 //
-// Playback is the Icecast mount on the cluster, not per-track Suno URLs. The
-// CloudFront copies of 15 tracks are encrypted and cannot be decoded, so a
-// per-track player lied about being able to play them; a single live stream is
-// both honest and what the station is.
+// Playback is the Icecast mount on the cluster, not per-track URLs. Direct
+// Suno streaming was cut on 2026-12-16; the web rotation lists owned-hosted
+// tracks only, and a single live stream is what the station is.
 //
 // The track list is still /playlist.json: it is the rotation, not a menu.
 import { STREAM_STATUS_URL, STREAM_URL } from "../lib/site";

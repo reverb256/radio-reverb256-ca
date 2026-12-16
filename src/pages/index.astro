@@ -4,7 +4,7 @@ import StationShell from "../components/StationShell.astro";
 import { tracks } from "../data/tracks";
 import { SITE } from "../lib/site";
 
-const trackList = tracks.map((t, index) => {
+const trackList = tracks.map((t) => {
   const parts = (t.duration || "0:00").split(":");
   const seconds = parseInt(parts[0]) * 60 + parseInt(parts[1] || "0");
   return {
@@ -16,7 +16,7 @@ const trackList = tracks.map((t, index) => {
     },
     inAlbum: {
       "@type": "MusicAlbum",
-      name: index < 12 ? "These Worlds Are Made of Light" : "GENERATION ZERO",
+      name: t.album,
     },
     duration: "PT" + seconds + "S",
     url: t.url,

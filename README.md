@@ -1,13 +1,13 @@
 # radio-reverb256-ca
 
-Reverb AI Radio — a static Astro site serving Reverb256's own Suno catalogue at `radio.reverb256.ca`. Twenty tracks across *These Worlds Are Made of Light* and *GENERATION ZERO*, a Talk Radio / Music shell, and a host roster that keeps the original five — Reverb256 (the human host, not a character), Null, Fade, Pixel, Proxy — and adds Lore and Vega. DistroKid-style lyrics timing and the Haven-bridge syndication pipeline are still here.
+Reverb AI Radio - a static Astro site serving Reverb256's own Suno catalogue at `radio.reverb256.ca`. The owned-hosted web rotation currently lists four tracks across *These Worlds Are Made of Light* and *GENERATION ZERO*, a Talk Radio / Music shell, and a host roster that keeps the original five - Reverb256 (the human host, not a character), Null, Fade, Pixel, Proxy - and adds Lore and Vega. DistroKid-style lyrics timing and the Haven-bridge syndication pipeline are still here.
 
 ## Stack
 
-- [Astro](https://astro.build/) 7 — static site generator
-- [@chenglou/pretext](https://github.com/chenglou/pretext) — fluid text layout for lyrics visualizer
-- [Tailwind CSS](https://tailwindcss.com/) — styling
-- vanilla JS client-side — audio player, cast tags, lyrics rendering
+- [Astro](https://astro.build/) 7 - static site generator
+- [@chenglou/pretext](https://github.com/chenglou/pretext) - fluid text layout for lyrics visualizer
+- [Tailwind CSS](https://tailwindcss.com/) - styling
+- vanilla JS client-side - audio player, cast tags, lyrics rendering
 
 ## Structure
 
@@ -20,7 +20,7 @@ radio-reverb256-ca/
 ├── astro.config.mjs
 ├── package.json
 ├── public/
-│   ├── playlist.json          # 20 tracks with audio URLs, lyrics, cast tags
+│   ├── playlist.json          # owned-hosted tracks with audio URLs, lyrics, cast tags
 │   ├── llms.txt / llms-full.txt  # AI-agent discoverability
 │   ├── sitemap.xml / robots.txt  # SEO
 │   ├── site.webmanifest       # PWA manifest
@@ -107,9 +107,8 @@ SITE_URL=https://reverb256.github.io BASE_PATH=/radio-reverb256-ca npm run build
 
 ## Tracks & Cast
 
-All 20 tracks are Reverb256's own Suno catalogue (TWAML + GENERATION ZERO), served from verified sources:
-- 5 tracks from `reverb256.ca/audio/*.mp3` (HTTP 206 Range)
-- 15 tracks from Suno CloudFront m4a URLs (HTTP 200)
+The web rotation lists owned-hosted tracks only. Direct Suno streaming was cut on 2026-12-16; tracks return only with owned-hosting copies:
+- 4 tracks from `reverb256.ca/audio/*.mp3` (HTTP 206 Range)
 
 Each track has a `cast` array with 1-2 legacy host tags from {Reverb, Null, Fade, Pixel, Proxy}. `Reverb` is the human host's legacy playlist tag, displayed as `Reverb256 · host` in the player; it is not a character. Null, Fade, Pixel and Proxy are characters. Lore and Vega are additional hosts; Vega leads Music.
 
@@ -145,7 +144,7 @@ bash tests/test_build_cast.sh
 
 ## License
 
-MIT License — see [LICENSE](LICENSE).
+MIT License - see [LICENSE](LICENSE).
 
 ## Credits
 

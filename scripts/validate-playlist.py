@@ -27,6 +27,8 @@ for t in tracks:
         errors.append(f"  {title}: missing lyrics field")
     if not t.get("url"):
         errors.append(f"  {title}: missing url")
+    elif "cloudfront.net" in t["url"] or "suno.com" in t["url"]:
+        errors.append(f"  {title}: direct Suno streaming is cut, owned hosting only")
     if not DURATION.match(str(t.get("duration", ""))):
         errors.append(f"  {title}: duration is not m:ss")
 
