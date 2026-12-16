@@ -211,3 +211,26 @@ Decisions needed before execution: stream hostname name, Pages Git
 integration versus CI direct upload, and whether GitHub Pages stays as a
 mirror or retires. DNS and custom-domain changes are public flips and
 should be scheduled, not bundled into a frontend PR.
+
+Additional verified detail from the same Cloudflare inventory:
+
+- The redirect is issued by the origin nginx behind the tunnel, not by
+  Cloudflare. No Cloudflare redirect rule, Page Rule, or Worker route
+  intercepts radio traffic. Live checks on 2026-12-16 showed the
+  redirect preserving path, and `/healthz` returning 200 from origin.
+- `https://radio-3qt.pages.dev/` currently returns 404 with an empty
+  body. Attaching the custom domain before a real deployment verifies
+  there would take radio down.
+- The tunnel serving radio is `maplespike-k8s`, healthy, local config,
+  shared with other hostnames. Do not delete or repurpose it. A
+  dedicated `radio-reverb256-ca` tunnel exists but is inactive and
+  unused. Ingress changes are cluster config changes, not dashboard
+  changes.
+- A wildcard Page Rule (`*.reverb256.ca/*`) forces SSL full and cache
+  everything, and all three Free plan Page Rule slots are taken. After
+  cutover, add a Cache Rule bypassing cache for stream paths, purge the
+  hostname, and verify `cf-cache-status` on HTML and stream responses.
+- Alternative considered: keep the tunnel origin and serve the frontend
+  from cluster nginx, needing zero Cloudflare changes. That keeps
+  frontend hosting on the home cluster, against the static-host split
+  recorded above, so Pages remains the recommended target.
