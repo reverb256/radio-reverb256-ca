@@ -26,6 +26,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
+    "check:counts": "node scripts/check-counts.mjs",
     "preview": "astro preview",
     "sbom": "npm sbom --sbom-format cyclonedx --sbom-type application > sbom.cdx.json"
   },

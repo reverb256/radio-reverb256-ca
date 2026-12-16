@@ -11,6 +11,16 @@
 - [Playlist](/playlist.json): Owned-hosted tracks with audio URLs (machine-readable JSON)
 - [Tracks](/tracks/): Local MP3 drop-in directory
 
+## Constellation
+- [Essays](https://reverb256.ca): publication, music, liner notes
+- [Work](https://reverb256.dev): portfolio, services, canonical numbers
+- [Radio](https://radio.reverb256.ca): this station, live stream and rotation
+- [Quill](https://maplespike.ca): source desk, search and citation tools
+
+## Provenance
+- Live: stream state and listener count come from the Icecast status feed, checked in the browser. Standby and unknown states are labelled as such.
+- Dated snapshot: the rotation lists 4 owned-hosted tracks. The count is checked against the playlist data in CI.
+
 ## People
 - [Reverb](https://reverb256.ca/about/): Station owner, creative director
 - [reverb256.dev](https://reverb256.dev): Portfolio / work
