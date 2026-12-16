@@ -26,8 +26,8 @@ to stay healthy.
   project base path, and the stream routes below would break. The
   cutover sequence at the end of this file is the safe order.
 - `.github/workflows/post-merge-verify.yml` checks the Pages deployment
-  by content, not just status, and checks that the canonical root still
-  redirects to Pages.
+  by content, not just status. It does not yet check the canonical
+  redirect, so step 3 under "Verifying a deploy" is manual for now.
 
 ### Canonical hostname: DNS, tunnel, cluster nginx
 
