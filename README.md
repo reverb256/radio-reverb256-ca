@@ -64,6 +64,7 @@ radio-reverb256-ca/
 │   ├── test_haven_bridge.sh
 │   └── test_build_cast.sh
 ├── docs/
+│   ├── deploy.md             # How merges reach radio.reverb256.ca
 │   ├── station-vision.md      # Canon: format, hosts, show slate
 │   ├── rvbnet-gap-map.md      # Gap map against NIX/FM and SUB/WAVE
 │   ├── lyrics-audit.md        # Catalogue/lyrics reconciliation
@@ -94,7 +95,7 @@ The frontend is static and is published to **GitHub Pages** by `.github/workflow
 
 **<https://reverb256.github.io/radio-reverb256-ca/>**
 
-The build runs with `SITE_URL=https://reverb256.github.io` and `BASE_PATH=/radio-reverb256-ca`; links and assets use `import.meta.env.BASE_URL` so the same source works at a root domain too. k3s (`maplespike`) is reserved for the station's live infrastructure — the stream and controller — not the frontend.
+The build runs with `SITE_URL=https://reverb256.github.io` and `BASE_PATH=/radio-reverb256-ca`; links and assets use `import.meta.env.BASE_URL` so the same source works at a root domain too. k3s (`maplespike`) is reserved for the station's live infrastructure, the stream and controller, not the frontend. The canonical hostname `radio.reverb256.ca` still points at the cluster through a Cloudflare tunnel: its nginx redirects frontend paths to the Pages site above and proxies `/stream.mp3`, `/standby.mp3`, `/status-json.xsl`, `/api/`, and `/audio/` to the station services. A merge here therefore reaches canonical-domain visitors through that redirect, after the Pages deploy finishes. The full path, the known deep-link gap, and the future custom-domain cutover sequence are documented in [docs/deploy.md](docs/deploy.md).
 
 Cloudflare Pages is retired (`cloudflare/pages-action` no longer resolves, `radio-3qt.pages.dev` is 404, no token in the repo). The old `media-k8s` ConfigMap is no longer the site.
 
