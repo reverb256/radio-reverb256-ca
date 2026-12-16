@@ -1,21 +1,16 @@
 ---
 import Base from "../layouts/Base.astro";
 
-const trackIndexRaw = Astro.url.searchParams.get("track") ?? "";
-const trackIndex = trackIndexRaw ? Number(trackIndexRaw) : -1;
-const trackMissing = trackIndexRaw === "" || Number.isNaN(trackIndex) || trackIndex === -1;
 
 ---
 <Base title="Lyrics Visualizer" description="Fluid lyrics visualization synced to audio playback." bare>
-  <div id="lyrics-visualizer" data-track-index={trackIndex}>
-    {trackMissing ? (
-      <div class="viz-empty">
+  <div id="lyrics-visualizer">
+    <div id="viz-empty" class="viz-empty">
         <h1>Lyrics Visualizer</h1>
         <p>Add <code>?track=<i>N</i></code> to visualize a track's lyrics.</p>
         <p>Example: <code>/lyrics-visualizer?track=0</code></p>
-      </div>
-    ) : (
-      <>
+    </div>
+    <div id="viz-app" hidden>
         <div class="viz-header">
           <h1 id="track-title"></h1>
           <p id="track-artist"></p>
@@ -24,7 +19,7 @@ const trackMissing = trackIndexRaw === "" || Number.isNaN(trackIndex) || trackIn
         <canvas id="viz-canvas"></canvas>
 
         <div class="viz-controls">
-          <audio id="viz-audio" controls></audio>
+          <audio id="viz-audio" controls aria-label="Play the selected track"></audio>
           <div class="viz-time">
             <span id="viz-time-current">0:00</span>
             <span id="viz-time-duration">0:00</span>
@@ -40,8 +35,10 @@ const trackMissing = trackIndexRaw === "" || Number.isNaN(trackIndex) || trackIn
     const APP = document.getElementById("lyrics-visualizer");
     if (!APP) return;
 
-    const TRACK_INDEX = Number(APP.dataset.trackIndex);
+    const TRACK_INDEX = Number(new URLSearchParams(location.search).get("track") ?? -1);
     if (Number.isNaN(TRACK_INDEX) || TRACK_INDEX < 0) return;
+    document.getElementById("viz-empty")?.setAttribute("hidden", "");
+    document.getElementById("viz-app")?.removeAttribute("hidden");
 
     // Load Pretext from CDN
     const pretextScript = document.createElement("script");

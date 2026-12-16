@@ -71,7 +71,7 @@ export const vegaLinks: StationLink[] = [
   {
     label: "Request a track",
     href: "mailto:hey@reverb256.ca?subject=Track%20request%20for%20The%20Vega%20Set",
-    note: "One request per listener per hour. The current track always finishes.",
+    note: "Email a request. Requests are read by a human, and the current track always finishes.",
   },
   {
     label: "Send a dedication",
@@ -79,7 +79,7 @@ export const vegaLinks: StationLink[] = [
     note: "Name the track and the person. Aired with permission.",
   },
   {
-    label: "SHEVIRAT.EXE — coming soon",
+    label: "SHEVIRAT.EXE: coming soon",
     href: "https://reverb256.ca/music/shevirat-exe/",
     note: "Live on Suno, not unlocked. The preview is the public door.",
     external: true,

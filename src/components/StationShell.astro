@@ -12,13 +12,13 @@ import { tracks } from "../data/tracks";
   <!-- Top bar -->
   <header class="cc__topbar">
     <div class="cc__brand">
-      <span class="cc__brand-mark">RVB/NET</span>
+      <h1 class="cc__brand-mark">RVB/NET</h1>
       <span class="cc__brand-tag">command center</span>
     </div>
     <StationNav />
     <div class="cc__status" aria-label="Station status">
       <span class="cc__live-dot" aria-hidden="true"></span>
-      <span class="cc__live-label">ON AIR</span>
+      <span class="cc__live-label">STREAM</span>
       <span class="cc__live-meta">radio.reverb256.ca</span>
     </div>
   </header>
@@ -111,6 +111,7 @@ import { tracks } from "../data/tracks";
   }
 
   .cc__brand-mark {
+    margin: 0;
     font-family: var(--font-display);
     font-size: 1.5rem;
     line-height: 1;
