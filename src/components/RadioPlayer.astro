@@ -200,11 +200,19 @@ const BASE = import.meta.env.BASE_URL;
     const width = nowPlaying.clientWidth;
     if (!width) return;
     try {
-      pretext ??= await import("@chenglou/pretext");
       const text = nowPlaying.textContent || "";
+      // Measure only after the display font is in, or fallback widths get
+      // cached. Timeout keeps the CSS size if the font never arrives.
+      await Promise.race([
+        document.fonts.load('700 30px "Space Grotesk"', text),
+        new Promise((resolve) => setTimeout(resolve, 800)),
+      ]);
+      pretext ??= await import("@chenglou/pretext");
       for (const size of [30, 26, 22, 19, 16]) {
         const prepared = pretext.prepare(text, `700 ${size}px "Space Grotesk"`);
-        const { lineCount } = pretext.layout(prepared, width, size * 1.1);
+        // 2px safety margin: canvas measurement can differ from DOM paint
+        // by a hair, and the CSS clamp stays as backstop.
+        const { lineCount } = pretext.layout(prepared, width - 2, size * 1.1);
         if (lineCount <= 2) {
           nowPlaying.style.fontSize = size + "px";
           return;
