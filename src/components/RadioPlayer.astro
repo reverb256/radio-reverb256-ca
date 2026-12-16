@@ -54,7 +54,7 @@ const BASE = import.meta.env.BASE_URL;
         📻
       </div>
       <div class="flex-1 min-w-0">
-        <h2 id="now-playing" class="font-display text-title text-foreground uppercase">
+        <h2 id="now-playing" class="font-display text-title text-foreground uppercase" style="overflow-wrap:anywhere;line-height:1.1">
           {first?.title ?? "Live stream"}
         </h2>
         <p id="live-status" class="font-mono text-small text-muted-foreground mt-1" role="status" aria-live="polite">
@@ -133,7 +133,7 @@ const BASE = import.meta.env.BASE_URL;
   .cast-proxy { color: #72a6c2; border-color: #72a6c2; }
 </style>
 
-<script is:inline>
+<script>
   document.addEventListener("DOMContentLoaded", () => {
   const player = document.getElementById("player");
   const audio = document.getElementById("audio");
@@ -186,6 +186,37 @@ const BASE = import.meta.env.BASE_URL;
       tracks.length + " tracks in rotation. The stream is continuous; the list is not a menu.";
   }
 
+
+  // Pretext earns its place here and only here on this page: the now-playing
+  // title must fit a fixed-height panel at any resolution without scroll,
+  // overflow, or DOM measurement loops. prepare() measures once per title,
+  // layout() is pure arithmetic per candidate size. CSS clamp() cannot know
+  // whether a specific title wraps to two lines at a specific width.
+  // Everywhere else on the station, clamp() and container-relative units
+  // already solve the problem, so Pretext is not used there.
+  let pretext = null;
+  async function fitTitle() {
+    if (!nowPlaying) return;
+    const width = nowPlaying.clientWidth;
+    if (!width) return;
+    try {
+      pretext ??= await import("@chenglou/pretext");
+      const text = nowPlaying.textContent || "";
+      for (const size of [30, 26, 22, 19, 16]) {
+        const prepared = pretext.prepare(text, `700 ${size}px "Space Grotesk"`);
+        const { lineCount } = pretext.layout(prepared, width, size * 1.1);
+        if (lineCount <= 2) {
+          nowPlaying.style.fontSize = size + "px";
+          return;
+        }
+      }
+      nowPlaying.style.fontSize = "16px";
+    } catch {
+      nowPlaying.style.fontSize = "";
+    }
+  }
+  addEventListener("resize", fitTitle);
+
   async function refreshNowPlaying() {
     if (!STATUS) return;
     try {
@@ -199,6 +230,7 @@ const BASE = import.meta.env.BASE_URL;
         // The standby mount is live but the show source is not: say that,
         // instead of presenting Icecast's "Unspecified description".
         nowPlaying.textContent = "Standby";
+        fitTitle();
         liveStatus.textContent = "The stream is between shows. Standby is playing.";
         if (liveBadge) liveBadge.textContent = "Standby";
         return;
@@ -208,6 +240,7 @@ const BASE = import.meta.env.BASE_URL;
         .replace(/^reverb256\s*-\s*/i, "")
         .replace(/^track\s+/i, "");
       nowPlaying.textContent = title;
+      fitTitle();
       const listeners = Number(show.listeners || 0);
       liveStatus.textContent =
         (listeners === 1 ? "1 listener" : listeners + " listeners") +

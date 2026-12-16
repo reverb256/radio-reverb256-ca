@@ -52,8 +52,10 @@ const jsonLd = [
   /* Command center: no page scroll, everything in viewport */
   html[data-dashboard="true"],
   body[data-dashboard="true"] {
-    height: 100%;
+    height: 100svh;
+    height: 100dvh;
     overflow: hidden;
+    overscroll-behavior: none;
     margin: 0;
     padding: 0;
   }

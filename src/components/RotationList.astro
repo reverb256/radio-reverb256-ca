@@ -55,3 +55,12 @@
     overflow: auto;
   }
 </style>
+<style>
+  /* No-scroll station: the rotation clips with a fade instead of scrolling.
+     The full list stays in the DOM for assistive tech and find-in-page. */
+  .rotation__list {
+    overflow: hidden;
+    mask-image: linear-gradient(180deg, #000 82%, transparent);
+    -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent);
+  }
+</style>
