@@ -5,6 +5,7 @@ import StationNav from "./StationNav.astro";
 import TalkRadio from "./TalkRadio.astro";
 import VegaPanel from "./VegaPanel.astro";
 import ListenerMap from "./ListenerMap.astro";
+import ProvenanceBadge from "./ProvenanceBadge.astro";
 import { tracks } from "../data/tracks";
 ---
 
@@ -21,6 +22,7 @@ import { tracks } from "../data/tracks";
       <span class="cc__live-dot" aria-hidden="true"></span>
       <span class="cc__live-label">STREAM</span>
       <span class="cc__live-meta">radio.reverb256.ca</span>
+      <ProvenanceBadge kind="Live" source="Icecast status, checked in the player" />
     </div>
   </header>
 

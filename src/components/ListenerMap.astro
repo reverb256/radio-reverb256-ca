@@ -1,5 +1,6 @@
 ---
 import { STREAM_STATUS_URL } from "../lib/site";
+import ProvenanceBadge from "./ProvenanceBadge.astro";
 
 // ListenerMap.astro - anonymous listener location surface, command-center style.
 // No identities, no accounts: only coarse region dots when a real
@@ -12,6 +13,7 @@ import { STREAM_STATUS_URL } from "../lib/site";
       <h3 id="listener-map-title" class="listener-map__title">On air right now</h3>
     </div>
     <p class="listener-map__count" role="status" aria-live="polite"><span id="listener-count">?</span> <span class="listener-map__count-label">listening</span></p>
+    <ProvenanceBadge kind="Live" source="Icecast listener count, no location feed yet" />
   </header>
   <svg
     class="listener-map__svg"

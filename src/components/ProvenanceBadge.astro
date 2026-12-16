@@ -1,0 +1,38 @@
+---
+// ProvenanceBadge.astro - rank 1 trust plumbing.
+// Every status, demo, or proof element declares where its data came from.
+// Four kinds only: Live, Sanitized snapshot, Sample workflow, Real archive.
+// Text carries the meaning, never color alone.
+interface Props {
+  kind: "Live" | "Sanitized snapshot" | "Sample workflow" | "Real archive";
+  source: string;
+  updated?: string;
+}
+const { kind, source, updated } = Astro.props;
+const label = updated ? `${kind}: ${source}, updated ${updated}` : `${kind}: ${source}`;
+---
+<span class="provenance-badge" data-provenance={kind} title={label} aria-label={label}>
+  <span class="provenance-badge__kind">{kind}</span>
+  <span class="provenance-badge__source">{source}{updated ? `, updated ${updated}` : ""}</span>
+</span>
+<style>
+  .provenance-badge {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    line-height: 1.4;
+    color: var(--muted-foreground);
+  }
+  .provenance-badge__kind {
+    border: 1px solid color-mix(in oklab, var(--primary) 55%, transparent);
+    border-radius: 999px;
+    padding: 0.05rem 0.5rem;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+</style>

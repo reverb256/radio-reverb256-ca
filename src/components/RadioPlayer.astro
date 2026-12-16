@@ -7,6 +7,7 @@
 //
 // The track list is still /playlist.json: it is the rotation, not a menu.
 import { STREAM_STATUS_URL, STREAM_URL } from "../lib/site";
+import ProvenanceBadge from "./ProvenanceBadge.astro";
 
 interface Props {
   first?: { title: string; artist?: string } | null;
@@ -24,6 +25,7 @@ const BASE = import.meta.env.BASE_URL;
   <div class="flex flex-wrap items-baseline gap-2 border-b border-border/60 pb-2">
     <h2 class="font-display text-title text-foreground uppercase">Live stream</h2>
     <span id="live-badge" class="live-badge font-mono text-micro uppercase tracking-wider">Checking stream</span>
+    <ProvenanceBadge kind="Live" source="Icecast status, checked in your browser" />
   </div>
   <p class="mt-2 text-small text-muted-foreground max-w-[68ch]">
     Reverb256's AI radio station. One stream, no skip, no shuffle.
