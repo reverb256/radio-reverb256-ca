@@ -18,6 +18,12 @@ import { tracks } from "../data/tracks";
       <span class="cc__brand-tag">command center</span>
     </div>
     <StationNav />
+    <nav class="cc__constellation" aria-label="Constellation">
+      <a href="https://reverb256.ca"><span aria-hidden="true"></span>Essays</a>
+      <a href="https://reverb256.dev/operator-desk"><span aria-hidden="true"></span>Operator Desk</a>
+      <a href="https://quill.maplespike.ca"><span aria-hidden="true"></span>Quill</a>
+      <a href="https://radio.reverb256.ca" aria-current="page"><span aria-hidden="true"></span>Radio</a>
+    </nav>
     <div class="cc__status" aria-label="Station status">
       <span class="cc__live-dot" aria-hidden="true"></span>
       <span class="cc__live-label">STREAM</span>
@@ -78,78 +84,8 @@ import { tracks } from "../data/tracks";
 
 <noscript>
   <style is:inline>
-    [data-station-panel][hidden] {
-      display: block !important;
-    }
-  
-  /* Single viewport station: no page scroll at any size. Panels clip,
-     secondary surfaces shrink or hide as height disappears. */
-  .cc {
-    position: relative;
-    isolation: isolate;
-    height: 100%;
-    max-height: 100dvh;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right)
-      env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background:
-      radial-gradient(60rem 28rem at 85% -10%, oklch(0.716 0.1102 216.85 / 0.16), transparent 65%),
-      radial-gradient(50rem 24rem at 5% 110%, oklch(0.6699 0.1743 15.01 / 0.14), transparent 65%),
-      linear-gradient(180deg, oklch(0.12 0.03 265), var(--background) 55%, oklch(0.18 0.045 280));
-  }
-  .cc__sky {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-    pointer-events: none;
-  }
-  .cc__topbar, .cc__grid { position: relative; z-index: 1; }
-  .cc__grid {
-    gap: clamp(0.4rem, 1.2vmin, 0.75rem);
-    padding: clamp(0.4rem, 1.2vmin, 0.75rem);
-  }
-  .cc__panel, .cc__section, .cc__section-body { overflow: hidden; }
-  .cc__panel {
-    padding: clamp(0.5rem, 1.4vmin, 0.85rem);
-    background: color-mix(in oklab, var(--card) 32%, transparent);
-    backdrop-filter: blur(6px);
-  }
-  .cc__title { font-size: clamp(1.15rem, 0.9rem + 2.2vmin, 2rem); }
-  .cc__brand-mark { font-size: clamp(1.05rem, 0.85rem + 1.6vmin, 1.5rem); }
-
-  @media (max-width: 1100px) {
-    .cc__grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-rows: minmax(0,1.15fr) minmax(0,0.85fr); }
-    .cc__col--right { grid-column: 1 / -1; }
-  }
-  @media (max-width: 800px) {
-    .cc { height: 100%; overflow: hidden; }
-    .cc__topbar { grid-template-columns: auto 1fr auto; justify-items: stretch; padding: 0.4rem 0.6rem; gap: 0.5rem; }
-    .cc__brand-tag, .cc__live-meta { display: none; }
-    .cc__grid {
-      grid-template-columns: minmax(0,1fr) minmax(0,0.85fr);
-      grid-template-rows: minmax(0,1fr) minmax(0,0.9fr);
-      overflow: hidden;
-    }
-    .cc__col { overflow: hidden; }
-    .cc__panel, .cc__section { overflow: hidden; }
-    .cc__panel--map { display: none; }
-  }
-  @media (max-height: 620px) {
-    .cc__panel--map { display: none; }
-    .cc__sub { display: none; }
-    .cc__section-head { margin-bottom: 0.25rem; padding-bottom: 0.25rem; }
-  }
-  @media (max-height: 460px) {
-    .cc__brand-tag, .cc__live-meta, .cc__kicker { display: none; }
-    .cc__topbar { padding-block: 0.3rem; }
-    .cc__grid { padding-block: 0.35rem; }
-  }
-  @media (max-aspect-ratio: 3/4) {
-    .cc__grid { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1.05fr) minmax(0,0.75fr) minmax(0,1fr); }
-    .cc__col--right { grid-column: auto; }
-  }
-</style>
+    [data-station-panel][hidden] { display: block !important; }
+  </style>
 </noscript>
 
 <style>
@@ -374,8 +310,8 @@ import { tracks } from "../data/tracks";
     display: none;
   }
 
-  .cc__panel--player :global(#np-title) {
-    font-size: 1.25rem;
+  .cc__panel--player :global(#now-playing) {
+    font-size: clamp(1.6rem, 1.1rem + 2.4vmin, 2.6rem);
   }
 
   .cc__section :global(.vega-panel) {
@@ -435,6 +371,57 @@ import { tracks } from "../data/tracks";
       animation: none;
     }
   }
+  /* Visual UX upgrade 2026-12-16: constellation hero, glass panels,
+     single viewport at every size. This block previously sat inside a
+     noscript element, so scripted visitors never received it. */
+  .cc { position:relative; isolation:isolate; max-height:100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background:
+      radial-gradient(64rem 30rem at 88% -12%, oklch(0.716 0.1102 216.85 / 0.18), transparent 65%),
+      radial-gradient(54rem 26rem at 2% 112%, oklch(0.6699 0.1743 15.01 / 0.16), transparent 65%),
+      radial-gradient(40rem 18rem at 50% 115%, oklch(0.4681 0.0663 280.28 / 0.20), transparent 70%),
+      linear-gradient(180deg, oklch(0.11 0.03 265), var(--background) 55%, oklch(0.17 0.045 280)); }
+  .cc__sky { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
+  .cc__topbar, .cc__grid { position:relative; z-index:1; }
+  .cc__topbar { grid-template-columns:auto auto 1fr auto; backdrop-filter:blur(10px); }
+  .cc__brand-mark { font-size:clamp(1.3rem,1rem + 1.8vmin,2rem); letter-spacing:0.04em;
+    text-shadow:0 0 1.4rem oklch(0.716 0.1102 216.85 / 0.35); }
+  .cc__constellation { display:flex; gap:0.9rem; align-items:center; }
+  .cc__constellation a { display:inline-flex; align-items:center; gap:0.35rem; min-height:2.75rem;
+    font-family:var(--font-mono); font-size:var(--text-micro); letter-spacing:0.06em;
+    text-transform:uppercase; color:var(--muted-foreground); text-decoration:none; }
+  .cc__constellation a span { width:0.42rem; height:0.42rem; border-radius:50%;
+    background:var(--accent-foreground); box-shadow:0 0 0.55rem var(--accent-foreground); }
+  .cc__constellation a:hover, .cc__constellation a:focus-visible { color:var(--foreground); }
+  .cc__constellation a[aria-current] { color:var(--foreground); }
+  .cc__constellation a[aria-current] span { background:var(--primary); box-shadow:0 0 0.7rem var(--primary); }
+  .cc__grid { gap:clamp(0.45rem,1.2vmin,0.85rem); padding:clamp(0.45rem,1.2vmin,0.85rem); }
+  .cc__panel, .cc__section { overflow:hidden; border-radius:1rem;
+    background:linear-gradient(160deg, color-mix(in oklab,var(--card) 42%,transparent), color-mix(in oklab,var(--card) 16%,transparent));
+    backdrop-filter:blur(8px); box-shadow:inset 0 1px 0 oklch(1 0 0 / 0.06), 0 1rem 2.5rem oklch(0 0 0 / 0.28); }
+  .cc__panel--player { border-color:color-mix(in oklab,var(--primary) 45%,transparent); }
+  .cc__title { font-size:clamp(1.4rem,1rem + 2.6vmin,2.4rem); }
+  .cc__topbar :global(.station-nav__link) { min-height:2.75rem; }
+  .cc a:focus-visible, .cc button:focus-visible { outline:2px solid var(--ring); outline-offset:3px; }
+  @media (max-width:1280px){ .cc__constellation a:not([aria-current]){display:none;} }
+  @media (max-width:1100px){
+    .cc__grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1.15fr) minmax(0,0.85fr);}
+    .cc__col--right{grid-column:1/-1;}
+  }
+  @media (max-width:800px){
+    .cc{height:100%;overflow:hidden;}
+    .cc__topbar{grid-template-columns:auto 1fr auto;padding:0.4rem 0.6rem;gap:0.5rem;}
+    .cc__brand-tag,.cc__live-meta,.cc__constellation{display:none;}
+    .cc__grid{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) minmax(0,0.75fr);overflow:hidden;}
+    .cc__col--mid{display:none;} /* rotation yields to player on phones, list stays in DOM */
+    .cc__col--right{grid-column:auto;}
+    .cc__panel--map{display:none;}
+    .cc__sub{display:none;}
+  }
+  @media (max-height:620px){ .cc__panel--map{display:none;} .cc__sub{display:none;} }
+  @media (max-height:460px){ .cc__brand-tag,.cc__live-meta,.cc__kicker,.cc__constellation{display:none;} }
+  @media (prefers-reduced-motion:reduce){ .cc__live-dot{animation:none;} }
+
 </style>
 
 <script>
