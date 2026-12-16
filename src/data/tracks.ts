@@ -1,7 +1,7 @@
 export const tracks = [
   { title: "These Worlds Are Made of Light", artist: "Reverb256", file: "these-worlds-are-made-of-light.mp3", url: "https://d2lwuy8qc234o3.cloudfront.net/1/clip/ad43d3ea-9691-4830-aa04-fadd8a5a13cb.m4a", duration: "3:52" },
   { title: "Open Space of Making", artist: "Reverb256", file: "open-space-of-making.mp3", url: "https://reverb256.ca/audio/open-space-of-making.mp3", duration: "3:58" },
-  { title: "Take My Hand", artist: "Reverb256", file: "take-my-hand.mp3", url: "https://d2lwuy8qc234o3.cloudfront.net/1/clip/dd191fbd-93da-4084-9515-dd3e149ea001.m4a", duration: "4:07" },
+  { title: "Take My Hand", artist: "Reverb256", file: "take-my-hand.mp3", url: "https://d2lwuy8qc234o3.cloudfront.net/1/clip/99c406e6-721b-4a92-b557-0f429ed8d6d5.m4a", duration: "4:07" },
   { title: "The Faraway Becomes a Home", artist: "Reverb256", file: "the-faraway-becomes-a-home.mp3", url: "https://reverb256.ca/audio/the-faraway-becomes-a-home.mp3", duration: "4:54" },
   { title: "FULL SEND!!! ~Speed Run Climax~", artist: "Reverb256", file: "full-send-speed-run-climax.mp3", url: "https://d2lwuy8qc234o3.cloudfront.net/1/clip/d565bfc6-7afc-45f1-ac3f-1684ceb67cdb.m4a", duration: "3:54" },
   { title: "Small Forever", artist: "Reverb256", file: "small-forever.mp3", url: "https://d2lwuy8qc234o3.cloudfront.net/1/clip/c2827af8-0449-45b4-a2f2-5ece15ac9472.m4a", duration: "3:45" },
