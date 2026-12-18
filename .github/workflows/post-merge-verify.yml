@@ -41,6 +41,12 @@ jobs:
           BODY=$(curl -sS --max-time 20 "$BASE/")
           echo "$BODY" | grep -q "Reverb256" || { echo "ERROR: home page missing title"; exit 1; }
           echo "$BODY" | grep -qi "playlist" || { echo "ERROR: home page has no player"; exit 1; }
+          # Player check requested by the 2026-12-18 lane report: the home
+          # page must carry a real <audio> element wired to the stream, not
+          # just the word "playlist". A fallback page passes the greps above
+          # but fails here.
+          echo "$BODY" | grep -q '<audio' || { echo "ERROR: no <audio> element on the home page"; exit 1; }
+          echo "$BODY" | grep -q 'stream.mp3' || { echo "ERROR: player is not wired to the stream"; exit 1; }
 
       - name: Playlist is served and complete
         run: |
@@ -48,9 +54,17 @@ jobs:
           curl -sS --max-time 20 "$BASE/playlist.json" -o /tmp/playlist.json
           python3 - <<'PY'
           import json
+          # MIN_TRACKS is the floor for the current rotation. It used to be a
+          # hardcoded exact count of 20, which failed every post-merge run
+          # once the owned-hosted rotation shrank to 4 (#79). The rotation
+          # changes on purpose; the floor only catches truncation. Bump it in
+          # the same PR that changes the rotation.
+          MIN_TRACKS = 4
           data = json.load(open("/tmp/playlist.json"))
           tracks = data.get("tracks", data)
-          assert len(tracks) == 20, f"expected 20 tracks, found {len(tracks)}"
+          assert len(tracks) >= MIN_TRACKS, (
+              f"playlist truncated: expected at least {MIN_TRACKS} tracks, found {len(tracks)}"
+          )
           # Tracks carry `url` (Suno/local stream) and optionally `file`; the
           # old check looked for `src`, which no track has, so it failed on
           # every run after the deploy worked.
