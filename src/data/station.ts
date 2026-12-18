@@ -79,12 +79,6 @@ export const vegaLinks: StationLink[] = [
     note: "Name the track and the person. Aired with permission.",
   },
   {
-    label: "SHEVIRAT.EXE: coming soon",
-    href: "https://reverb256.ca/music/shevirat-exe/",
-    note: "Live on Suno, not unlocked. The preview is the public door.",
-    external: true,
-  },
-  {
     label: "Released catalogue",
     href: "https://reverb256.ca/music/",
     note: "These Worlds, GENERATION ZERO, and the three singles.",

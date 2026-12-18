@@ -34,11 +34,13 @@ def test_sections_and_host_roster():
         "The Vega Set",
         "Request a track",
         "Send a dedication",
-        "SHEVIRAT.EXE",
         "Released catalogue",
         "Liner notes",
     ):
         assert label in station, f"Vega link missing: {label}"
+
+    # SHEVIRAT.EXE is an unreleased draft: no coming-soon promise, no count, no date.
+    assert "SHEVIRAT" not in station, "unreleased SHEVIRAT claim back in station data"
 
     assert "Reverb256 · host" in player, "human host is not labelled distinctly"
 
