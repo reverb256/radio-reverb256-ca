@@ -7,7 +7,7 @@
 - [Talk Radio](/#talk-radio): The original five hosts, plus Lore; essays, build logs, source checks, listener signals
 - [Hosts](/#talk-radio): Reverb256 (human), Null, Fade, Pixel, Proxy, Lore; Vega on Music
 - [Music](/#music): The live rotation and Vega's set links
-- [Vega's links](/#vega-set): Requests, dedications, the released catalogue, SHEVIRAT.EXE
+- [Vega's links](/#vega-set): Requests, dedications, the released catalogue
 - [Playlist](/playlist.json): Owned-hosted tracks with audio URLs (machine-readable JSON)
 - [Tracks](/tracks/): Local MP3 drop-in directory
 
