@@ -2,23 +2,20 @@ name: merge-when-green
 
 # Merges a PR when CI is green and the PR carries the ready-to-merge label.
 #
-# This gate is the merge policy for this repo (no branch protection on the
-# free plan when it was written). It is deliberately label-gated: an agent or
-# human reviews the diff, posts the evidence as a comment, then adds
-# `ready-to-merge`. CI being green alone never labels a PR any more.
-#
-# Fixes (2026-12-05):
-# - `contents: write` — the merge API needs Contents write; with `contents: read`
-#   every merge attempt failed 403 "Resource not accessible by integration".
-# - Green check now looks at every check except this workflow's own `merge` run
-#   and waits while anything is pending, instead of passing on the first
-#   `success` it finds (which could be the previous failing run's sibling).
-# - Non-PR events (workflow_dispatch) no longer try to merge an empty PR number.
+# Label-gated merge policy for this repo. The judge reads PR metadata, workflow
+# runs and check runs through the GitHub API and never checks out PR code:
+# - Same-repo head guard on both pull_request and workflow_run events.
+# - Cancelled duplicate runs are ignored; latest non-cancelled result wins.
+# - Drafts, red checks, missing CI and unmergeable PRs lose ready-to-merge.
+# - Merge passes --match-head-commit to close the race with new pushes.
 
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+  workflow_run:
+    workflows: ["CI/CD check"]
+    types: [completed]
 
 permissions:
   contents: write
@@ -27,69 +24,150 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: merge-${{ github.event.pull_request.number }}
+  group: merge-${{ github.event.pull_request.number || github.event.workflow_run.pull_requests[0].number }}
   cancel-in-progress: false
 
 jobs:
   merge:
-    if: github.event.pull_request && github.event.pull_request.draft == false
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.pull_requests[0].number != null)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-
-      - name: Wait for CI to be green (retry up to 5 min)
+      - name: Judge the gate and squash-merge when green
+        id: judge
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          PR_FROM_EVENT: ${{ github.event.pull_request.number }}
+          RUN_PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          SELF_PATH: .github/workflows/merge-when-green.yaml
+          LABEL: ready-to-merge
+          POLL_ATTEMPTS: "15"
+          POLL_SECONDS: "20"
         run: |
-          PR_NUM=${{ github.event.pull_request.number }}
-          for i in $(seq 1 10); do
-            BUCKETS=$(gh pr checks "$PR_NUM" --json name,bucket \
-              --jq '[.[] | select(.name != "merge") | .bucket] | unique | join(",")' 2>/dev/null || echo "unavailable")
-            if [ -n "$BUCKETS" ] && ! echo "$BUCKETS" | grep -qE 'fail|pending|cancel|unavailable'; then
-              echo "CI is green on attempt $i: $BUCKETS"
-              exit 0
+          set -euo pipefail
+          note() { echo "::notice::$*"; }
+          warn() { echo "::warning::$*"; }
+          PRS="${PR_FROM_EVENT:-${RUN_PR:-}}"
+          if [[ -z "$PRS" ]]; then
+            warn "no PR resolved; nothing to judge."
+            exit 0
+          fi
+          for PR in $PRS; do
+            META=$(gh pr view "$PR" --repo "$GH_REPO" --json state,isDraft,mergeable,labels,title,headRefOid,baseRefName,body)
+            STATE=$(jq -r .state <<<"$META")
+            if [[ "$STATE" != "OPEN" ]]; then note "#$PR state=$STATE; closed gate."; continue; fi
+            if ! jq -e --arg l "$LABEL" 'any(.labels[]; .name == $l)' <<<"$META" >/dev/null; then
+              note "#$PR has no '$LABEL' label; gate closed."
+              continue
             fi
-            echo "CI not green yet (attempt $i/10): $BUCKETS"
-            sleep 30
+            if [[ "$(jq -r .baseRefName <<<"$META")" != "main" ]]; then
+              note "#$PR targets non-main base; gate closed."
+              continue
+            fi
+            if [[ "$(jq -r .isDraft <<<"$META")" == "true" ]]; then
+              note "#$PR is a draft; removing '$LABEL'."
+              gh pr edit "$PR" --repo "$GH_REPO" --remove-label "$LABEL" || true
+              continue
+            fi
+            SHA=$(jq -r .headRefOid <<<"$META")
+            if [[ -n "${RUN_SHA:-}" && "$RUN_SHA" != "$SHA" ]]; then
+              note "workflow_run is for ${RUN_SHA:0:8}, PR #$PR is at ${SHA:0:8}; stale event, gate closed."
+              continue
+            fi
+            TRIES="${POLL_ATTEMPTS:-15}"
+            SLEEP_SECS="${POLL_SECONDS:-20}"
+            attempt=0
+            while :; do
+              attempt=$((attempt + 1))
+              WRUNS=$(mktemp)
+              CHECKS=$(mktemp)
+              if ! gh api --paginate "repos/$GH_REPO/actions/runs?head_sha=$SHA&per_page=100" --jq '.workflow_runs[]' > "$WRUNS"; then
+                rm -f "$WRUNS" "$CHECKS"
+                echo "::error::could not read workflow runs for #$PR at $SHA"
+                exit 1
+              fi
+              if ! gh api --paginate "repos/$GH_REPO/commits/$SHA/check-runs?per_page=100" --jq '.check_runs[]' > "$CHECKS"; then
+                rm -f "$WRUNS" "$CHECKS"
+                echo "::error::could not read check runs for #$PR at $SHA"
+                exit 1
+              fi
+              SELF_SUITES=$(jq -cs --arg p "$SELF_PATH" '[.[] | select(.path == $p) | .check_suite_id]' "$WRUNS")
+              LATEST_RUNS=$(jq -cs --argjson self "$SELF_SUITES" '
+                [.[] | select((.check_suite_id as $id | $self | index($id)) | not)]
+                | group_by(.workflow_id)
+                | map((map(select(.conclusion != "cancelled")) | max_by(.id)) // max_by(.id))
+              ' "$WRUNS")
+              LATEST_CHECKS=$(jq -cs --argjson self "$SELF_SUITES" '
+                [.[] | select((.check_suite.id as $id | $self | index($id)) | not)]
+                | group_by(.name)
+                | map((map(select(.conclusion != "cancelled")) | max_by(.id)) // max_by(.id))
+              ' "$CHECKS")
+              rm -f "$WRUNS" "$CHECKS"
+              W_PENDING=$(jq -r '[.[] | select(.status != "completed")] | length' <<<"$LATEST_RUNS")
+              W_FAILED=$(jq -r '[.[] | select(.status == "completed" and (.conclusion != "success" and .conclusion != "neutral" and .conclusion != "skipped"))] | .[] | "\(.name)=\(.conclusion)"' <<<"$LATEST_RUNS" | paste -sd, - || true)
+              W_COUNT=$(jq 'length' <<<"$LATEST_RUNS")
+              C_PENDING=$(jq -r '[.[] | select(.status != "completed")] | length' <<<"$LATEST_CHECKS")
+              C_FAILED=$(jq -r '[.[] | select(.status == "completed" and (.conclusion != "success" and .conclusion != "neutral" and .conclusion != "skipped"))] | .[] | "\(.name)=\(.conclusion)"' <<<"$LATEST_CHECKS" | paste -sd, - || true)
+              C_COUNT=$(jq 'length' <<<"$LATEST_CHECKS")
+              if [[ "$W_COUNT" -eq 0 && "$C_COUNT" -eq 0 ]]; then
+                if [[ "$attempt" -ge "$TRIES" ]]; then
+                  echo "::error::no CI checks reported on #$PR at ${SHA:0:8} after $TRIES attempts; removing '$LABEL'."
+                  gh pr edit "$PR" --repo "$GH_REPO" --remove-label "$LABEL" || true
+                  exit 1
+                fi
+                note "#$PR attempt $attempt/$TRIES: no CI checks yet on ${SHA:0:8}; waiting."
+                sleep "$SLEEP_SECS"; continue
+              fi
+              if [[ -n "$W_FAILED" || -n "$C_FAILED" ]]; then
+                echo "::error::not green on #$PR at $SHA: runs=${W_FAILED:-ok}; checks=${C_FAILED:-ok}; removing '$LABEL'."
+                gh pr edit "$PR" --repo "$GH_REPO" --remove-label "$LABEL" || true
+                exit 1
+              fi
+              if [[ "$W_PENDING" -gt 0 || "$C_PENDING" -gt 0 ]]; then
+                if [[ "$attempt" -ge "$TRIES" ]]; then
+                  note "#$PR still pending after $TRIES attempts; gate waiting (label kept)."
+                  exit 0
+                fi
+                note "#$PR attempt $attempt/$TRIES: pending (runs=$W_PENDING checks=$C_PENDING); waiting."
+                sleep "$SLEEP_SECS"; continue
+              fi
+              echo "all green on #$PR at $SHA: runs=$W_COUNT checks=$C_COUNT"
+              break
+            done
+            MERGEABLE=$(jq -r .mergeable <<<"$META")
+            if [[ "$MERGEABLE" != "MERGEABLE" ]]; then
+              echo "::error::#$PR mergeable=$MERGEABLE; removing '$LABEL' and refusing."
+              gh pr edit "$PR" --repo "$GH_REPO" --remove-label "$LABEL" || true
+              exit 1
+            fi
+            TITLE=$(jq -r .title <<<"$META")
+            gh pr merge "$PR" --repo "$GH_REPO" --squash --delete-branch --match-head-commit "$SHA" \
+              --subject "${TITLE} (#${PR})" \
+              --body "Auto-merged by merge-when-green workflow"
+            note "merged #$PR at $SHA via '$LABEL' gate."
+            echo "merged=$PR" >> "$GITHUB_OUTPUT"
           done
-          echo "CI did not turn green within 5 minutes"
-          exit 1
-
-      - name: Check ready-to-merge label
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          LABELS=$(gh pr view ${{ github.event.pull_request.number }} --json labels --jq '.labels[].name')
-          echo "$LABELS" | grep -q "ready-to-merge" || { echo "No ready-to-merge label"; exit 0; }
-
-      - name: Merge PR
-        id: merge
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          PR_NUM=${{ github.event.pull_request.number }}
-          PR_TITLE=$(gh pr view "$PR_NUM" --json title --jq .title)
-          gh api -X PUT "repos/${{ github.repository }}/pulls/${PR_NUM}/merge" \
-            -f merge_method=squash \
-            -f commit_title="${PR_TITLE} (#${PR_NUM})" \
-            -f commit_message="Auto-merged by merge-when-green workflow" \
-            --silent && echo "PR #${PR_NUM} merged successfully" && echo "merged=true" >> "$GITHUB_OUTPUT"
-
       # Push and pull_request events raised by GITHUB_TOKEN do not start other
       # workflows, so pr-automation never sees the merge. Close the issues the
       # PR says it closes from here, after a confirmed merge.
       - name: Close issues named in the PR body
-        if: steps.merge.outputs.merged == 'true'
+        if: steps.judge.outputs.merged != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUM: ${{ steps.judge.outputs.merged }}
         run: |
-          PR_NUM=${{ github.event.pull_request.number }}
-          BODY=$(gh pr view "$PR_NUM" --json body --jq .body)
+          BODY=$(gh pr view "$PR_NUM" --repo "$GH_REPO" --json body --jq .body)
           echo "$BODY" | grep -oiE '(close[sd]?|fix(e[sd])?|resolve[sd]?)[[:space:]]+#[0-9]+' \
             | grep -oE '[0-9]+' | sort -u | while read -r ISSUE; do
               [ "$ISSUE" = "$PR_NUM" ] && continue
-              gh issue close "$ISSUE" --reason completed \
+              gh issue close "$ISSUE" --repo "$GH_REPO" --reason completed \
                 && echo "closed #$ISSUE" || echo "could not close #$ISSUE"
             done
