@@ -74,8 +74,7 @@ jobs:
             -f merge_method=squash \
             -f commit_title="${PR_TITLE} (#${PR_NUM})" \
             -f commit_message="Auto-merged by merge-when-green workflow" \
-            --silent && echo "PR #${PR_NUM} merged successfully"
-          echo "merged=true" >> "$GITHUB_OUTPUT"
+            --silent && echo "PR #${PR_NUM} merged successfully" && echo "merged=true" >> "$GITHUB_OUTPUT"
 
       # Push and pull_request events raised by GITHUB_TOKEN do not start other
       # workflows, so pr-automation never sees the merge. Close the issues the
