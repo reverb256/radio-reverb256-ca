@@ -16,6 +16,7 @@ def test_sections_and_host_roster():
     vega = read("src/components/VegaPanel.astro")
     station = read("src/data/station.ts")
     player = read("src/components/RadioPlayer.astro")
+    rotation = read("src/components/RotationList.astro")
 
     for section in ("talk-radio", "music"):
         assert f'id="{section}"' in shell, f"missing section id {section}"
@@ -42,7 +43,7 @@ def test_sections_and_host_roster():
     # SHEVIRAT.EXE is an unreleased draft: no coming-soon promise, no count, no date.
     assert "SHEVIRAT" not in station, "unreleased SHEVIRAT claim back in station data"
 
-    assert "Reverb256 · host" in player, "human host is not labelled distinctly"
+    assert "Reverb256 · host" in rotation, "human host is not labelled distinctly"
 
 
 if __name__ == "__main__":

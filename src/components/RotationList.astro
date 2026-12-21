@@ -1,4 +1,5 @@
 ---
+import { tracks } from "../data/tracks";
 ---
 
 <section class="rotation" aria-labelledby="rotation-title">
@@ -9,9 +10,18 @@
   <ul
     id="track-list"
     class="rotation__list divide-y divide-border/50 rounded-lg border border-border/60 bg-card/20 overflow-hidden"
-  ></ul>
+  >
+    {tracks.map((t) => (
+      <li data-title={t.title.toLowerCase()} class="px-4 py-3 border-b border-border/40 last:border-0 flex justify-between items-baseline gap-3">
+        <span class="min-w-0 flex-1">
+          <strong class="block text-foreground font-display text-small uppercase">{t.title}</strong>
+          <span class="block font-mono text-micro text-muted-foreground mt-0.5">{t.artist} · {t.album} · {t.duration}{t.cast?.map((name) => (<span class={`cast-tag cast-${name.toLowerCase()}`}>{name === "Reverb" ? "Reverb256 · host" : name}</span>))}</span>
+        </span>
+      </li>
+    ))}
+  </ul>
   <p id="list-note" class="mt-2 font-mono text-micro text-muted-foreground">
-    Loading the rotation…
+    {tracks.length} tracks in rotation, owned-hosted. The stream is continuous; the list is not a menu.
   </p>
 </section>
 
