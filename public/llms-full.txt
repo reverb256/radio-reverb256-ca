@@ -5,7 +5,7 @@
 ## Station
 
 Home page: https://radio.reverb256.ca/
-The page is a Talk Radio / Music shell. A single live player stays at the top; the section toggle changes the editorial panel below it. Talk Radio carries the show slate, the original five hosts (Reverb256 is the human host, not a character) plus Lore, and a listener signal link. Music carries the owned-hosted rotation and Vega's first station links - the Vega Set, requests, dedications, the released catalogue, and the liner notes.
+The page is a Talk Radio / Music shell. A single live player stays at the top; the section toggle changes the editorial panel below it. Talk Radio carries the show slate in production and a listener signal link. Vega is the one selector on Music; no host cast is currently on air. Music carries the owned-hosted rotation and Vega's first station links - the Vega Set, requests, dedications, the released catalogue, and the liner notes.
 
 The player loads /playlist.json client-side and renders the owned-hosted rotation. Each track has a `url` on reverb256.ca and an optional `file` (local MP3 at /tracks/<file>). Direct Suno streaming was cut on 2026-12-16. No autoplay, press play to start.
 

@@ -4,8 +4,8 @@
 
 ## Station
 - [Home](/): Talk Radio / Music shell, live player, rotation, now playing
-- [Talk Radio](/#talk-radio): The original five hosts, plus Lore; essays, build logs, source checks, listener signals
-- [Hosts](/#talk-radio): Reverb256 (human), Null, Fade, Pixel, Proxy, Lore; Vega on Music
+- [Talk Radio](/#talk-radio): Talk lane in production; essays, build logs, source checks, listener signals
+- [Selector](/#music): Vega, one selector; no host cast is currently on air
 - [Music](/#music): The live rotation and Vega's set links
 - [Vega's links](/#vega-set): Requests, dedications, the released catalogue
 - [Playlist](/playlist.json): Owned-hosted tracks with audio URLs (machine-readable JSON)
