@@ -38,11 +38,16 @@ for (const file of ["README.md", "public/llms.txt"]) {
   }
 }
 
-// Rank 1 guard: status and listener elements declare a Live provenance badge.
-for (const file of ["src/components/StationShell.astro", "src/components/RadioPlayer.astro"]) {
-  const text = read(file);
-  if (!text.includes("ProvenanceBadge") || !text.includes('kind="Live"')) {
-    fail(`${file} is missing its Live ProvenanceBadge declaration`);
+// Rank 1 guard: status declares its source without claiming Live before
+// the browser check succeeds. Unknown must stay labelled unknown.
+{
+  const player = read("src/components/RadioPlayer.astro");
+  if (!player.includes("Source: Icecast status") || !player.includes("Stream status unknown")) {
+    fail("RadioPlayer is missing honest Icecast source and unknown-state labels");
+  }
+  const shell = read("src/components/StationShell.astro");
+  if (!shell.includes("STREAM STATUS IN PLAYER")) {
+    fail("StationShell must defer stream state to the checked player status");
   }
 }
 

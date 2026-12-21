@@ -4,8 +4,6 @@ import RotationList from "./RotationList.astro";
 import StationNav from "./StationNav.astro";
 import TalkRadio from "./TalkRadio.astro";
 import VegaPanel from "./VegaPanel.astro";
-import ProvenanceBadge from "./ProvenanceBadge.astro";
-import { tracks } from "../data/tracks";
 ---
 
 <div class="cc" data-station-shell>
@@ -25,9 +23,9 @@ import { tracks } from "../data/tracks";
     </nav>
     <div class="cc__status" aria-label="Station status">
       <span class="cc__live-dot" aria-hidden="true"></span>
-      <span class="cc__live-label">STREAM</span>
+      <span class="cc__live-label">STREAM STATUS IN PLAYER</span>
       <span class="cc__live-meta">radio.reverb256.ca</span>
-      <ProvenanceBadge kind="Live" source="Icecast status, checked in the player" />
+      
     </div>
   </header>
 
@@ -36,7 +34,7 @@ import { tracks } from "../data/tracks";
     <!-- Left: player -->
     <div class="cc__col cc__col--left">
       <div class="cc__panel cc__panel--player">
-        <RadioPlayer first={tracks[0] ?? null} />
+        <RadioPlayer />
       </div>
     </div>
 
@@ -401,11 +399,12 @@ import { tracks } from "../data/tracks";
     .cc__col--right{grid-column:1/-1;}
   }
   @media (max-width:800px){
-    .cc{height:100%;overflow:hidden;}
-    .cc__topbar{grid-template-columns:auto 1fr auto;padding:0.4rem 0.6rem;gap:0.5rem;}
-    .cc__brand-tag,.cc__live-meta,.cc__constellation{display:none;}
-    .cc__grid{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) minmax(0,0.75fr);overflow:hidden;}
-    .cc__col--mid{display:none;} /* rotation yields to player on phones, list stays in DOM */
+    .cc{height:auto;min-height:100dvh;max-height:none;overflow-x:clip;overflow-y:visible;}
+    .cc__topbar{grid-template-columns:minmax(0,auto) minmax(0,1fr);padding:0.4rem 0.6rem;gap:0.5rem;}
+    .cc__brand-tag,.cc__live-meta,.cc__constellation,.cc__status{display:none;}
+    .cc__grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;overflow:visible;}
+    .cc__col{min-width:0;overflow:visible;}
+    .cc__panel,.cc__section{min-width:0;overflow:visible;}
     .cc__col--right{grid-column:auto;}
     .cc__sub{display:none;}
   }
