@@ -45,6 +45,28 @@ def test_sections_and_host_roster():
 
     assert "Reverb256 · host" in rotation, "human host is not labelled distinctly"
 
+    # Mobile layout regression (2026-12-21 browser receipt): the dashboard
+    # single-viewport lock must release on phones in every layer that sets
+    # it, or panels spill over the player and page scroll sticks.
+    index = read("src/pages/index.astro")
+    global_css = read("src/styles/global.css")
+    for name, text in (("index", index), ("global.css", global_css)):
+        assert "@media (max-width: 800px)" in text, f"{name} missing mobile unlock"
+        mobile = text.split("@media (max-width: 800px)", 1)[1]
+        assert "overflow-y: visible" in mobile, f"{name} mobile still locks scroll"
+        assert "height: auto" in mobile, f"{name} mobile still fixed height"
+    assert "grid-template-rows:auto auto" in shell, "shell mobile rows not auto"
+    assert "flex:none;height:auto" in shell, "shell mobile panels still flex-sized"
+    # Rotation titles must all be legible: no fade mask, no clipped list.
+    assert "mask-image" not in rotation, "rotation fade mask ghosts titles"
+    assert "overflow: visible" in rotation, "rotation list still clips"
+    # Status honesty: a failed check records attempt time and reason class,
+    # never sits at not-checked-yet, and never invents a title.
+    assert "lastAttemptAt" in player and "lastErrorClass" in player
+    assert "Status check failed at" in player
+    assert "network or CORS" in player
+    assert "AbortController" in player, "status fetch has no timeout"
+
 
 if __name__ == "__main__":
     test_sections_and_host_roster()
