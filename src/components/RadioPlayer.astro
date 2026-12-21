@@ -5,7 +5,8 @@
 // Suno streaming was cut on 2026-12-16; the web rotation lists owned-hosted
 // tracks only, and a single live stream is what the station is.
 //
-// The track list is still /playlist.json: it is the rotation, not a menu.
+// The rotation is server-rendered from src/data/tracks.ts; /playlist.json
+// stays the machine-readable copy. It is the rotation, not a menu.
 import { STREAM_STATUS_URL, STREAM_URL } from "../lib/site";
 import ProvenanceBadge from "./ProvenanceBadge.astro";
 
@@ -61,6 +62,9 @@ const BASE = import.meta.env.BASE_URL;
         <div class="waveform" data-waveform aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <p id="live-status" class="font-mono text-small text-muted-foreground mt-1" role="status" aria-live="polite">
           Connecting to the stream…
+        </p>
+        <p id="status-checked" class="font-mono text-micro text-muted-foreground mt-1">
+          Stream status not checked yet.
         </p>
       </div>
       <div class="flex items-center gap-2">
@@ -159,51 +163,11 @@ const BASE = import.meta.env.BASE_URL;
   const liveStatus = document.getElementById("live-status");
   const trackList = document.getElementById("track-list");
   const liveBadge = document.getElementById("live-badge");
-  const listNote = document.getElementById("list-note");
+  const statusChecked = document.getElementById("status-checked");
   const STATUS = player?.dataset.statusUrl;
   const BASE = document.querySelector('meta[name="r256-base"]')?.content || "/";
-  let tracks = [];
-
-  function escapeHtml(s) {
-    const div = document.createElement("div");
-    div.textContent = s ?? "";
-    return div.innerHTML;
-  }
-
-  function renderRotation() {
-    if (!trackList || !listNote) return;
-    trackList.textContent = "";
-    tracks.forEach((t) => {
-      const li = document.createElement("li");
-      li.className =
-        "px-4 py-3 border-b border-border/40 last:border-0 flex justify-between items-baseline gap-3";
-      const cast = (t.cast || [])
-        .map(
-          (name) =>
-            '<span class="cast-tag cast-' +
-            escapeHtml(name.toLowerCase()) +
-            '" data-cast="' +
-            escapeHtml(name.toLowerCase()) +
-            '">' +
-            escapeHtml(name === "Reverb" ? "Reverb256 · host" : name) +
-            "</span>"
-        )
-        .join("");
-      li.innerHTML =
-        '<span class="min-w-0 flex-1"><strong class="block text-foreground font-display text-small uppercase">' +
-        escapeHtml(t.title || t.file) +
-        '</strong><span class="block font-mono text-micro text-muted-foreground mt-0.5">' +
-        escapeHtml(t.artist || "Reverb256") +
-        (t.duration ? " · " + escapeHtml(t.duration) : "") +
-        cast +
-        "</span></span>";
-      li.dataset.title = (t.title || t.file || "").toLowerCase();
-      trackList.appendChild(li);
-    });
-    listNote.textContent =
-      tracks.length + " tracks in rotation. The stream is continuous; the list is not a menu.";
-  }
-
+  let lastCheckedAt = null;
+  let lastState = "unknown";
 
   // Pretext earns its place here and only here on this page: the now-playing
   // title must fit a fixed-height panel at any resolution without scroll,
@@ -243,6 +207,25 @@ const BASE = import.meta.env.BASE_URL;
   }
   addEventListener("resize", fitTitle);
 
+  function renderChecked() {
+    if (!statusChecked) return;
+    if (!lastCheckedAt) {
+      statusChecked.textContent = "Stream status not checked yet.";
+      return;
+    }
+    const age = Math.max(0, Math.round((Date.now() - lastCheckedAt) / 1000));
+    const when = new Date(lastCheckedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+    const stale = age > 45;
+    statusChecked.textContent =
+      "Status checked " + when + " (" + age + "s ago)" +
+      (stale ? ". Stale: last known state was " + lastState + "." : ".");
+    statusChecked.style.color = stale ? "#e8a33d" : "";
+    if (liveBadge && stale && lastState !== "unknown") {
+      liveBadge.textContent = "Stale status";
+    }
+  }
+  setInterval(renderChecked, 5000);
+
   async function refreshNowPlaying() {
     if (!STATUS) return;
     try {
@@ -252,15 +235,19 @@ const BASE = import.meta.env.BASE_URL;
       const sources = data?.icestats?.source;
       const list = Array.isArray(sources) ? sources : sources ? [sources] : [];
       const show = list.find((s) => s.server_name === "Reverb256 Radio");
+      lastCheckedAt = Date.now();
       if (!show) {
+        lastState = "standby";
         // The standby mount is live but the show source is not: say that,
         // instead of presenting Icecast's "Unspecified description".
         nowPlaying.textContent = "Standby";
         fitTitle();
         liveStatus.textContent = "The stream is between shows. Standby is playing.";
         if (liveBadge) liveBadge.textContent = "Standby";
+        renderChecked();
         return;
       }
+      lastState = "live";
       if (liveBadge) liveBadge.textContent = "● Live";
       const title = String(show.title || show.server_description || "Live stream")
         .replace(/^reverb256\s*-\s*/i, "")
@@ -274,30 +261,22 @@ const BASE = import.meta.env.BASE_URL;
         (show.server_type || "audio/mpeg");
       const needle = title.toLowerCase();
       trackList?.querySelectorAll("li").forEach((li) => {
-        li.classList.toggle("is-current", !!needle && li.dataset.title === needle);
+        const current = !!needle && li.dataset.title === needle;
+        li.classList.toggle("is-current", current);
+        if (current) li.setAttribute("aria-current", "true");
+        else li.removeAttribute("aria-current");
       });
+      renderChecked();
     } catch {
-      liveStatus.textContent = "Now-playing is unavailable; the audio still plays.";
-      if (liveBadge) liveBadge.textContent = "Stream status unknown";
+      // A failed status fetch proves nothing about the audio. Keep the last
+      // known state, name it stale as it ages, never claim live or down.
+      liveStatus.textContent = lastCheckedAt
+        ? "Now-playing check failed; showing last known state. The audio may still play."
+        : "Now-playing is unavailable; the audio may still play.";
+      if (liveBadge) liveBadge.textContent = lastCheckedAt ? "Stale status" : "Stream status unknown";
+      renderChecked();
     }
   }
-
-  fetch(BASE + "playlist.json")
-    .then((r) => {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    })
-    .then((data) => {
-      tracks = data.tracks || data || [];
-      if (!tracks.length) {
-        if (listNote) listNote.textContent = "The rotation is empty.";
-        return;
-      }
-      renderRotation();
-    })
-    .catch(() => {
-      if (listNote) listNote.textContent = "The rotation could not be loaded.";
-    });
 
   refreshNowPlaying();
   setInterval(refreshNowPlaying, 20000);
