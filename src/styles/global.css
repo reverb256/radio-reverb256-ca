@@ -421,6 +421,22 @@ main[data-dashboard="true"] .station-shell {
   margin-top: 0.5rem;
 }
 
+@media (max-width: 800px) {
+  html[data-dashboard="true"],
+  body[data-dashboard="true"] {
+    height: auto;
+    min-height: 100dvh;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+  body[data-dashboard="true"] { display: block; }
+  main[data-dashboard="true"] {
+    display: block;
+    flex: none;
+    overflow: visible;
+  }
+}
+
 /* ===== Footer (matches SiteFooter.astro verbatim) ===== */
 footer {
   margin-top: 4rem;

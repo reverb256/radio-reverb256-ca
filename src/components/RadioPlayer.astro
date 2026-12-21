@@ -152,7 +152,7 @@ const BASE = import.meta.env.BASE_URL;
 </style>
 
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
+  function initRadioPlayer() {
   const player = document.getElementById("player");
   const audio = document.getElementById("audio");
   const nowPlaying = document.getElementById("now-playing");
@@ -163,6 +163,8 @@ const BASE = import.meta.env.BASE_URL;
   const STATUS = player?.dataset.statusUrl;
   const BASE = document.querySelector('meta[name="r256-base"]')?.content || "/";
   let lastCheckedAt = null;
+  let lastAttemptAt = null;
+  let lastErrorClass = null;
   let lastState = "unknown";
 
   // Pretext earns its place here and only here on this page: the now-playing
@@ -206,7 +208,17 @@ const BASE = import.meta.env.BASE_URL;
   function renderChecked() {
     if (!statusChecked) return;
     if (!lastCheckedAt) {
-      statusChecked.textContent = "Stream status not checked yet.";
+      if (!lastAttemptAt) {
+        statusChecked.textContent = "Stream status not checked yet.";
+        return;
+      }
+      const when = new Date(lastAttemptAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+      const age = Math.max(0, Math.round((Date.now() - lastAttemptAt) / 1000));
+      statusChecked.textContent =
+        "Status check failed at " + when + " (" + age + "s ago): " +
+        (lastErrorClass || "unreachable") +
+        ". Retrying every 20s. The audio may still play.";
+      statusChecked.style.color = "#e8a33d";
       return;
     }
     const age = Math.max(0, Math.round((Date.now() - lastCheckedAt) / 1000));
@@ -223,11 +235,33 @@ const BASE = import.meta.env.BASE_URL;
   setInterval(renderChecked, 5000);
 
   async function refreshNowPlaying() {
-    if (!STATUS) return;
+    if (!STATUS) {
+      lastAttemptAt = Date.now();
+      lastErrorClass = "no status endpoint configured";
+      if (liveBadge) liveBadge.textContent = "Stream status unknown";
+      nowPlaying.textContent = "Stream status unknown";
+      renderChecked();
+      return;
+    }
+    lastAttemptAt = Date.now();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
-      const response = await fetch(STATUS + "?t=" + Date.now(), { cache: "no-store" });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const data = await response.json();
+      const response = await fetch(STATUS + "?t=" + Date.now(), { cache: "no-store", signal: controller.signal });
+      if (!response.ok) {
+        const err = new Error("HTTP " + response.status);
+        err.errorClass = "status endpoint returned HTTP " + response.status;
+        throw err;
+      }
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        const err = new Error("invalid status data");
+        err.errorClass = "status endpoint returned unreadable data";
+        throw err;
+      }
+      lastErrorClass = null;
       const sources = data?.icestats?.source;
       const list = Array.isArray(sources) ? sources : sources ? [sources] : [];
       const show = list.find((s) => s.server_name === "Reverb256 Radio");
@@ -267,15 +301,26 @@ const BASE = import.meta.env.BASE_URL;
         else li.removeAttribute("aria-current");
       });
       renderChecked();
-    } catch {
+    } catch (error) {
       // A failed status fetch proves nothing about the audio. Keep the last
       // known state, name it stale as it ages, never claim live or down.
+      // Record the attempt and reason class: from the Pages origin this
+      // fetch is cross-origin to the cluster, so a network-class failure
+      // here usually means the status response carries no CORS header.
+      lastAttemptAt = Date.now();
+      lastErrorClass =
+        error?.errorClass ||
+        (error?.name === "AbortError"
+          ? "status check timed out"
+          : "status endpoint unreachable from this origin (network or CORS)");
       if (!lastCheckedAt) nowPlaying.textContent = "Stream status unknown";
       liveStatus.textContent = lastCheckedAt
         ? "Now-playing check failed; showing last known state. The audio may still play."
         : "Now-playing is unavailable; the audio may still play.";
       if (liveBadge) liveBadge.textContent = lastCheckedAt ? "Stale status" : "Stream status unknown";
       renderChecked();
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -288,5 +333,10 @@ const BASE = import.meta.env.BASE_URL;
   audio?.addEventListener("error", () => {
     liveStatus.textContent = "The stream did not start. Press play to retry.";
   });
-  });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initRadioPlayer, { once: true });
+  } else {
+    initRadioPlayer();
+  }
 </script>

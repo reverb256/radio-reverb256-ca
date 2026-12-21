@@ -79,4 +79,24 @@ const jsonLd = [
     max-width: none;
     width: 100%;
   }
+
+  /* Mobile: natural page scroll. The single-viewport lock above is a
+     desktop command-centre choice; on a phone it trapped the player under
+     the rotation card and stopped scrolling after a short distance. */
+  @media (max-width: 800px) {
+    html[data-dashboard="true"],
+    body[data-dashboard="true"] {
+      height: auto;
+      min-height: 100dvh;
+      overflow-x: clip;
+      overflow-y: visible;
+      overscroll-behavior: auto;
+    }
+    body[data-dashboard="true"] { display: block; }
+    main[data-dashboard="true"] {
+      flex: none;
+      min-height: 0;
+      overflow: visible;
+    }
+  }
 </style>

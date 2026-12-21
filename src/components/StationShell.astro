@@ -399,12 +399,14 @@ import VegaPanel from "./VegaPanel.astro";
     .cc__col--right{grid-column:1/-1;}
   }
   @media (max-width:800px){
-    .cc{height:auto;min-height:100dvh;max-height:none;overflow-x:clip;overflow-y:visible;}
+    .cc{height:auto;min-height:100dvh;max-height:none;overflow-x:clip;overflow-y:visible;grid-template-rows:auto auto;}
     .cc__topbar{grid-template-columns:minmax(0,auto) minmax(0,1fr);padding:0.4rem 0.6rem;gap:0.5rem;}
     .cc__brand-tag,.cc__live-meta,.cc__constellation,.cc__status{display:none;}
-    .cc__grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;overflow:visible;}
-    .cc__col{min-width:0;overflow:visible;}
-    .cc__panel,.cc__section{min-width:0;overflow:visible;}
+    .cc__grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;overflow:visible;min-height:0;}
+    .cc__col{min-width:0;min-height:0;overflow:visible;}
+    .cc__panel,.cc__section{min-width:0;min-height:0;overflow:visible;flex:none;height:auto;}
+    .cc__panel--player{position:relative;z-index:2;}
+    .cc__section-body{overflow:visible;flex:none;min-height:0;}
     .cc__col--right{grid-column:auto;}
     .cc__sub{display:none;}
   }
