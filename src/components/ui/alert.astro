@@ -1,0 +1,6 @@
+---
+import { cn } from "../../lib/utils";
+interface Props { class?: string; [key: string]: unknown }
+const { class: className, ...rest } = Astro.props;
+---
+<div data-slot="alert" role="status" class={cn("relative w-full rounded-lg border border-border/60 bg-card/30 px-4 py-3 text-small text-card-foreground", className)} {...rest}><slot /></div>

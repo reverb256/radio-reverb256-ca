@@ -1,5 +1,7 @@
 ---
 import { talkShows } from "../data/station";
+import Button from "./ui/button.astro";
+import Card from "./ui/card.astro";
 ---
 
 <section aria-labelledby="talk-radio-title">
@@ -15,7 +17,7 @@ import { talkShows } from "../data/station";
   <div class="talk-grid">
     {
       talkShows.map((show, index) => (
-        <article class="talk-card">
+        <Card as="article" class="talk-card">
           <div class="talk-card__top">
             <span>{String(index + 1).padStart(2, "0")}</span>
             <span>{show.cadence}</span>
@@ -23,14 +25,17 @@ import { talkShows } from "../data/station";
           <h3>{show.title}</h3>
           <p class="talk-card__hosts">{show.hosts}</p>
           <p>{show.description}</p>
-          <a
+          <Button
             href={show.href}
+            variant="link"
+            size="sm"
+            class="talk-card__link"
             target={show.href.startsWith("http") ? "_blank" : undefined}
             rel={show.href.startsWith("http") ? "noopener" : undefined}
           >
             {show.linkLabel} <span aria-hidden="true">→</span>
-          </a>
-        </article>
+          </Button>
+        </Card>
       ))
     }
   </div>
@@ -45,12 +50,9 @@ import { talkShows } from "../data/station";
         callers.
       </p>
     </div>
-    <a
-      class="signal-cta__link"
-      href="mailto:hey@reverb256.ca?subject=Signal%20for%20RVB%2FNET"
-    >
+    <Button class="signal-cta__link" href="mailto:hey@reverb256.ca?subject=Signal%20for%20RVB%2FNET">
       Send a signal <span aria-hidden="true">→</span>
-    </a>
+    </Button>
   </div>
 </section>
 
@@ -157,7 +159,7 @@ import { talkShows } from "../data/station";
     color: var(--primary);
   }
 
-  .talk-card a {
+  .talk-card__link {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -170,7 +172,7 @@ import { talkShows } from "../data/station";
     text-underline-offset: 0.18em;
   }
 
-  .talk-card a:hover {
+  .talk-card__link:hover {
     color: var(--link-hover, var(--link));
     text-decoration-color: currentColor;
   }

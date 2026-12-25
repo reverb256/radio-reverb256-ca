@@ -68,6 +68,28 @@ def test_sections_and_host_roster():
     assert "AbortController" in player, "status fetch has no timeout"
 
 
+def test_shadcn_astro_primitives():
+    import json
+    for name in ("button", "badge", "card", "separator", "alert"):
+        text = read(f"src/components/ui/{name}.astro")
+        assert f'data-slot="{name}"' in text, f"{name} missing data-slot"
+        assert "cn(" in text, f"{name} must compose classes through cn()"
+    button = read("src/components/ui/button.astro")
+    for variant in ("default", "secondary", "outline", "ghost", "link"):
+        assert variant in button, f"button missing {variant} variant"
+    pkg = json.loads(read("package.json"))
+    deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
+    for banned in ("react", "react-dom", "preact", "@astrojs/react", "@astrojs/preact"):
+        assert banned not in deps, f"static primitives must not add {banned}"
+    assert not any(name.startswith("@radix-ui/") for name in deps), "no Radix without a focus-managed widget"
+    config = json.loads(read("components.json"))
+    assert config["aliases"]["ui"] == "@/components/ui"
+    assert config["tailwind"]["css"] == "src/styles/global.css"
+    for surface in ("RadioPlayer", "RotationList", "StationNav", "TalkRadio", "VegaPanel"):
+        assert "./ui/" in read(f"src/components/{surface}.astro"), f"{surface} not on ui primitives"
+
+
 if __name__ == "__main__":
     test_sections_and_host_roster()
+    test_shadcn_astro_primitives()
     print("OK: Talk Radio / Music shell and host roster")

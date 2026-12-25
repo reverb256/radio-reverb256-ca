@@ -8,7 +8,7 @@ PRODUCT.md is the companion contract for purpose, audience, and truth claims. RE
 
 - The creative director owns art direction, station canon, and final taste calls. Agents propose, build, and prove. Agents do not invent hosts, shows, or station history.
 - Art direction method: Impeccable plus Anthropic frontend-design discipline, applied through this house contract: a named visual idea per surface, type and spacing doing the heavy lifting, no generic template gloss.
-- Implementation stays Astro-native: Astro components (StationShell, StationNav, TalkRadio, RotationList, RadioPlayer), vanilla JS for the player, Tailwind tokens from theme.css. No framework island for static station copy.
+- Implementation stays Astro-native with a shadcn-pattern component system: copy-in primitives in src/components/ui/ (Button, Badge, Card, Separator, Alert) using variant and size props, cn(), data-slot attributes, Tailwind utilities, and theme.css tokens. See docs/components.md for the React, Radix, and Preact trade-offs. Vanilla JS runs the player. No framework island for static station copy; a dialog or menu class widget must earn one with a bundle receipt.
 - Voice in interface copy: plain, verdict-first. Say what is on, then the detail. No hype, no filler, no em dashes ever. Use commas, periods, colons, semicolons, or hyphens.
 
 ## Visual tokens and type (existing, do not fork)

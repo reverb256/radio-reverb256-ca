@@ -8,41 +8,32 @@
 // The rotation is server-rendered from src/data/tracks.ts; /playlist.json
 // stays the machine-readable copy. It is the rotation, not a menu.
 import { STREAM_STATUS_URL, STREAM_URL } from "../lib/site";
+import Badge from "./ui/badge.astro";
+import Button from "./ui/button.astro";
+import Card from "./ui/card.astro";
+import Separator from "./ui/separator.astro";
 
 const BASE = import.meta.env.BASE_URL;
 ---
 
-<section
-  id="player"
-  data-status-url={STREAM_STATUS_URL}
-  class="galaxy-glow rounded-xl border border-border/60 bg-card/30 p-3 sm:p-4"
->
-  <div class="flex flex-wrap items-baseline gap-2 border-b border-border/60 pb-2">
+<Card as="section" id="player" data-status-url={STREAM_STATUS_URL} class="galaxy-glow p-3 sm:p-4">
+  <div class="flex flex-wrap items-baseline gap-2 pb-2">
     <h2 class="font-display text-title text-foreground uppercase">Live stream</h2>
-    <span id="live-badge" class="live-badge font-mono text-micro uppercase tracking-wider">Checking stream</span>
+    <Badge id="live-badge" variant="outline">Checking stream</Badge>
     <span class="font-mono text-micro text-muted-foreground">Source: Icecast status, checked in your browser</span>
   </div>
+  <Separator />
   <p class="mt-2 text-small text-muted-foreground max-w-[68ch]">
     Reverb256's AI radio station. One stream, no skip, no shuffle.
   </p>
   <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2">
-    <a
-      href={`${BASE}lyrics-timer?track=0`}
-      class="inline-flex items-center gap-2 text-sm font-mono text-primary hover:text-primary/80 underline underline-offset-4"
-    >
-      Time lyrics →
-    </a>
-    <a
-      href={`${BASE}lyrics-visualizer?track=0`}
-      class="inline-flex items-center gap-2 text-sm font-mono text-primary hover:text-primary/80 underline underline-offset-4"
-    >
-      Fluid lyrics visualizer →
-    </a>
-    <a href={`${BASE}listen.m3u`} class="inline-flex items-center gap-2 text-sm font-mono text-primary hover:text-primary/80 underline underline-offset-4">Tune in (.m3u)</a>
-    <a href={`${BASE}listen.pls`} class="inline-flex items-center gap-2 text-sm font-mono text-primary hover:text-primary/80 underline underline-offset-4">Tune in (.pls)</a>
+<Button href={`${BASE}lyrics-timer?track=0`} variant="link" size="sm" class="font-mono">Time lyrics →</Button>
+<Button href={`${BASE}lyrics-visualizer?track=0`} variant="link" size="sm" class="font-mono">Fluid lyrics visualizer →</Button>
+    <Button href={`${BASE}listen.m3u`} variant="link" size="sm" class="font-mono">Tune in (.m3u)</Button>
+    <Button href={`${BASE}listen.pls`} variant="link" size="sm" class="font-mono">Tune in (.pls)</Button>
   </div>
 
-  <div class="mt-2 card-glass rounded-lg border border-border/70 p-2 sm:p-3">
+  <Card class="mt-2 card-glass rounded-lg border-border/70 p-2 sm:p-3">
     <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
       <div
         id="cover"
@@ -74,18 +65,11 @@ const BASE = import.meta.env.BASE_URL;
         ></audio>
       </div>
     </div>
-  </div>
+  </Card>
 
-</section>
+</Card>
 
 <style is:global>
-  .live-badge {
-    color: var(--primary);
-    border: 1px solid var(--primary);
-    border-radius: 999px;
-    padding: 0.15rem 0.6rem;
-    background: color-mix(in oklab, var(--primary) 12%, transparent);
-  }
 
   #track-list {
     list-style: none;
