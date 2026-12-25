@@ -1,12 +1,10 @@
 ---
 import { vegaLinks } from "../data/station";
+import Button from "./ui/button.astro";
+import Card from "./ui/card.astro";
 ---
 
-<section
-  id="vega-set"
-  class="vega-panel galaxy-glow"
-  aria-labelledby="vega-title"
->
+<Card as="section" id="vega-set" class="vega-panel galaxy-glow" aria-labelledby="vega-title">
   <svg
     class="vega-star"
     viewBox="0 0 24 24"
@@ -34,9 +32,10 @@ import { vegaLinks } from "../data/station";
   <div class="vega-links" aria-label="Vega's station links">
     {
       vegaLinks.map((link) => (
-        <a
+        <Button
           href={link.href}
-          class="vega-link"
+          variant="outline"
+          class="vega-link h-auto items-stretch justify-start whitespace-normal text-left"
           target={link.external ? "_blank" : undefined}
           rel={link.external ? "noopener" : undefined}
         >
@@ -45,11 +44,11 @@ import { vegaLinks } from "../data/station";
             <span aria-hidden="true">→</span>
           </span>
           <span class="vega-link__note">{link.note}</span>
-        </a>
+        </Button>
       ))
     }
   </div>
-</section>
+</Card>
 
 <style>
   .vega-panel {

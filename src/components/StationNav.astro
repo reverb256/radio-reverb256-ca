@@ -1,4 +1,5 @@
 ---
+import Button from "./ui/button.astro";
 const sections = [
   {
     id: "talk-radio",
@@ -18,9 +19,10 @@ const sections = [
 <nav class="station-nav" aria-label="Station sections">
   {
     sections.map((section) => (
-      <a
+      <Button
         href={`#${section.id}`}
-        class="station-nav__link"
+        variant="outline"
+        class="station-nav__link h-auto items-stretch justify-start whitespace-normal text-left"
         data-section-link={section.id}
         aria-controls={section.id}
         aria-current={section.id === "music" ? "location" : undefined}
@@ -33,7 +35,7 @@ const sections = [
         </span>
         <span class="station-nav__label">{section.label}</span>
         <span class="station-nav__note">{section.note}</span>
-      </a>
+      </Button>
     ))
   }
 </nav>
