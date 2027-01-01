@@ -60,6 +60,17 @@ for (const file of ["src/components/SiteFooter.astro", "public/llms.txt"]) {
   }
 }
 
+// Legibility guards: polling status must not chatter, decorative waveform
+// must not pose as a meter, lyrics links must not hard-code track 0.
+{
+  const player = read("src/components/RadioPlayer.astro");
+  if (player.includes('aria-live="polite"')) fail("polling live-status must not be aria-live polite");
+  if (player.includes("is-playing")) fail("decorative waveform must not animate as audio");
+  if (player.includes("?track=0")) fail("lyrics links must follow current track, not track 0");
+  if (!player.includes('preload="none"')) fail("audio must not preload before listener intent");
+  const tracks = read("src/data/tracks.ts") + read("public/playlist.json");
+  if (/\.wav\b/i.test(tracks)) fail("WAV files are archive masters, never rotation");
+}
 if (errors.length > 0) {
   console.error("check-counts: FAIL");
   for (const e of errors) console.error(`- ${e}`);

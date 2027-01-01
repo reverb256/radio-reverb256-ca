@@ -27,8 +27,8 @@ const BASE = import.meta.env.BASE_URL;
     Reverb256's AI radio station. One stream, no skip, no shuffle.
   </p>
   <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2">
-<Button href={`${BASE}lyrics-timer?track=0`} variant="link" size="sm" class="font-mono">Time lyrics →</Button>
-<Button href={`${BASE}lyrics-visualizer?track=0`} variant="link" size="sm" class="font-mono">Fluid lyrics visualizer →</Button>
+<Button data-lyrics-link="lyrics-timer" hidden href={`${BASE}lyrics-timer`} variant="link" size="sm" class="font-mono">Time lyrics →</Button>
+<Button data-lyrics-link="lyrics-visualizer" hidden href={`${BASE}lyrics-visualizer`} variant="link" size="sm" class="font-mono">Fluid lyrics visualizer →</Button>
     <Button href={`${BASE}listen.m3u`} variant="link" size="sm" class="font-mono">Tune in (.m3u)</Button>
     <Button href={`${BASE}listen.pls`} variant="link" size="sm" class="font-mono">Tune in (.pls)</Button>
   </div>
@@ -47,7 +47,7 @@ const BASE = import.meta.env.BASE_URL;
           Checking stream
         </h2>
         <div class="waveform" data-waveform aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <p id="live-status" class="font-mono text-small text-muted-foreground mt-1" role="status" aria-live="polite">
+        <p id="live-status" class="font-mono text-small text-muted-foreground mt-1">
           Connecting to the stream…
         </p>
         <p id="status-checked" class="font-mono text-micro text-muted-foreground mt-1">
@@ -59,7 +59,7 @@ const BASE = import.meta.env.BASE_URL;
           id="audio"
           aria-label="Play the live Reverb256 radio stream"
           controls
-          preload="metadata"
+          preload="none"
           class="w-full sm:w-56"
           src={STREAM_URL}
         ></audio>
@@ -71,6 +71,7 @@ const BASE = import.meta.env.BASE_URL;
 
 <style is:global>
 
+  [data-lyrics-link][hidden]{display:none!important;}
   #track-list {
     list-style: none;
     padding: 0;
@@ -127,12 +128,12 @@ const BASE = import.meta.env.BASE_URL;
   .cover-disc span{position:absolute;inset:36%;border-radius:50%;background:var(--primary);box-shadow:0 0 .8rem var(--primary);}
   .waveform{display:flex;align-items:center;gap:3px;height:2rem;margin-top:.5rem;}
   .waveform i{flex:1;height:22%;border-radius:2px;background:linear-gradient(180deg,var(--accent-foreground),var(--primary));opacity:.55;transform-origin:center;}
-  .waveform.is-playing i{animation:wave 1.1s ease-in-out infinite alternate;}
+  /* Decorative motif only, not audio data, so it never animates as a meter. */
   .waveform i:nth-child(3n){height:55%;animation-delay:.15s}.waveform i:nth-child(4n){height:85%;animation-delay:.3s}
   .waveform i:nth-child(5n){height:40%;animation-delay:.45s}.waveform i:nth-child(7n){height:100%;animation-delay:.6s}
-  @keyframes wave{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+  
   #audio{accent-color:var(--primary);min-height:2.75rem;max-width:100%;min-width:0;} .waveform{min-width:0;overflow:hidden;}
-  @media (prefers-reduced-motion:reduce){.waveform.is-playing i{animation:none;}}
+  
 </style>
 
 <script>
@@ -278,11 +279,18 @@ const BASE = import.meta.env.BASE_URL;
         " · " +
         (show.server_type || "audio/mpeg");
       const needle = title.toLowerCase();
-      trackList?.querySelectorAll("li").forEach((li) => {
+      let currentIndex = -1;
+      trackList?.querySelectorAll("li").forEach((li, index) => {
         const current = !!needle && li.dataset.title === needle;
+        if (current) currentIndex = index;
         li.classList.toggle("is-current", current);
         if (current) li.setAttribute("aria-current", "true");
         else li.removeAttribute("aria-current");
+      });
+      document.querySelectorAll("[data-lyrics-link]").forEach((link) => {
+        if (currentIndex < 0) { link.hidden = true; return; }
+        link.hidden = false;
+        link.href = BASE + link.dataset.lyricsLink + "?track=" + currentIndex;
       });
       renderChecked();
     } catch (error) {
@@ -311,9 +319,6 @@ const BASE = import.meta.env.BASE_URL;
   refreshNowPlaying();
   setInterval(refreshNowPlaying, 20000);
 
-  const wave = document.querySelector("[data-waveform]");
-  audio?.addEventListener("play", () => wave?.classList.add("is-playing"));
-  audio?.addEventListener("pause", () => wave?.classList.remove("is-playing"));
   audio?.addEventListener("error", () => {
     liveStatus.textContent = "The stream did not start. Press play to retry.";
   });

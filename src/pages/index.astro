@@ -83,7 +83,7 @@ const jsonLd = [
   /* Mobile: natural page scroll. The single-viewport lock above is a
      desktop command-centre choice; on a phone it trapped the player under
      the rotation card and stopped scrolling after a short distance. */
-  @media (max-width: 800px) {
+  @media (max-width: 800px), (max-height: 700px) {
     html[data-dashboard="true"],
     body[data-dashboard="true"] {
       height: auto;
